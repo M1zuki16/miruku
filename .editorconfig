@@ -1,0 +1,28 @@
+# 编辑器行为统一用这一份，避免因为 IDE 默认值不同产生无意义的 diff。
+# 规则不是「建议」：eol 与末尾换行不一致的文件，我这边提交前会重写一遍。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{md,markdown,yml,yaml,toml,json}]
+indent_size = 2
+# Markdown 续行后的两个空格是有意义的换行，不删
+trim_trailing_whitespace = false
+
+[*.{html,css,js}]
+indent_size = 2
+
+[Makefile]
+indent_style = tab
+
+[*.{cmd,ps1}]
+end_of_line = crlf
+
+[*.{png,jpg,jpeg,gif,zip,db}]
+insert_final_newline = false

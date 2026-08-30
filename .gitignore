@@ -1,0 +1,36 @@
+# 密钥与本地状态，不入库
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# 数据与产物（可重建，不入库）
+data/raw/
+data/cache/
+data/secrets/
+data/backups/
+data/logs/
+data/arcade/
+logs/
+dist/
+reports/
+*.db
+*.sqlite3
+*.db-shm
+*.db-wal
+
+# 覆盖率
+.coverage
+.coverage.*
+htmlcov/
+
+# 系统
+.DS_Store
+Thumbs.db

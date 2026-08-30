@@ -1,0 +1,100 @@
+[project]
+name = "miruku"
+version = "1.0.0"
+description = "咪璐库：舞萌 DX 谱面与 Rating 助手，数字全部由本地代码算，模型只负责说话"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+authors = [{ name = "M1zuki" }]
+keywords = ["maimai", "dxrating", "b50", "rating", "llm"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: Apache Software License",
+    "Natural Language :: Chinese (Simplified)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Games/Entertainment",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "pydantic-settings>=2.4",
+    "openai>=1.40",
+    "typer>=0.12",
+    "pyyaml>=6.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "httpx>=0.27",
+]
+
+[project.scripts]
+miruku = "miruku.cli.main:app"
+
+[project.urls]
+Homepage = "https://github.com/M1zuki16/miruku"
+Repository = "https://github.com/M1zuki16/miruku"
+Issues = "https://github.com/M1zuki16/miruku/issues"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=8.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# 只打 miruku 包（里面带规则语料 miruku/resources/kb）。
+# 数据集和提示词留在源码仓库里，不从 PyPI 分发。
+packages = ["miruku"]
+
+[tool.hatch.build.targets.sdist]
+# sdist 不带评测报告和数据快照，其他按默认（源码、tests、docs、data/seed、data/aliases）。
+exclude = ["/reports*", "/data/raw*", "/data/arcade*", "/data/logs*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+# 基本错误 + pyflakes + 导入排序 + 现代化 + bugbear + 简化 + 盲异常
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "BLE", "RUF"]
+# RUF001/002/003 是「中文全角标点」告警，注释和文档本来就该用全角
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# 这些 __init__ 是转发导出，import 了但不在本文件用，属于正常
+"miruku/agent/tools/__init__.py" = ["F401", "E402"]
+"miruku/store/db.py" = ["F401"]
+"miruku/adapters/divingfish_oauth/__init__.py" = ["F401"]
+# tools/__init__.py 得先定义 Tool/ToolContext 再导入子模块，否则循环导入
+
+[tool.coverage.run]
+source = ["miruku"]
+# 单文件前端不计覆盖率
+omit = ["miruku/api/static/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# 防回退底线：目前 88% 左右，掉到 85 以下说明新代码基本没测
+fail_under = 85
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == \"__main__\":",
+]
