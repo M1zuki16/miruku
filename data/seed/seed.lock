@@ -1,0 +1,36 @@
+{
+  "generator_version": "make_seed/2",
+  "generated_at": "2026-12-05T20:00:13+00:00",
+  "entries": [
+    {
+      "name": "dxdata.json.gz",
+      "target": "data/raw/dxdata_v1_site.json",
+      "source": "data/raw/dxdata_v1_site.json",
+      "source_updated_at": "2026-12-04T03:00:24.545380245+00:00",
+      "sha256_uncompressed": "4410f4cdf97ee4264f34beac96b57e08b1edec4be711b77c26e6a9407dd21825",
+      "sha256_compressed": "61f65a8094401172711e5db620a5536afaab914f9cde8a09ca9f91c4e2c69dbe",
+      "bytes_uncompressed": 4575519,
+      "bytes_compressed": 598699,
+      "counts": {
+        "songs": 1817,
+        "sheets": 7455,
+        "aliases": 2095,
+        "versions": 28,
+        "tags": 21
+      }
+    },
+    {
+      "name": "alt_maidata.json.gz",
+      "target": "data/raw/alt_maidata.json",
+      "source": "data/raw/alt_maidata.json",
+      "source_updated_at": null,
+      "sha256_uncompressed": "7a9e816b44516c76096622e3cbe01182de3c9e2d47c34e08c72509849010a199",
+      "sha256_compressed": "234dc439380bcc8fb3358e8f82a3fe6a5bbf2110dea324cd5a8cfe330f72cb29",
+      "bytes_uncompressed": 375736,
+      "bytes_compressed": 63425,
+      "counts": {
+        "songs": 1306
+      }
+    }
+  ]
+}
