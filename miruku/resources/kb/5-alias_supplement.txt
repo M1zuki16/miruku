@@ -1,0 +1,14 @@
+## 曲名异体与外号补充（与主库配合）
+说明：本表解决两类检索问题：① 官方曲名含特殊字母、用户输入常见异体；② 玩家外号不在主库别名里。列顺序同第 17 章。
+### Åntinomiε（官方曲名写作 Åntinomiε，用户常输入 Åntinomiε）
+dsht_ysh2rned5q|dsng_6tdyztef69|Åntinomiε|DX|BASIC|6|6.0|308|254|18|8|26|2|-|jp;intl;usa;cn|2025-03-13|PRiSM PLUS|N|-|-|-
+dsht_qw46pt8cvh|dsng_6tdyztef69|Åntinomiε|DX|ADVANCED|9|9.5|494|433|21|14|24|2|-|jp;intl;usa;cn|2025-03-13|PRiSM PLUS|N|-|-|-
+dsht_4pjnkkaa6z|dsng_6tdyztef69|Åntinomiε|DX|EXPERT|12+|12.8|688|471|87|58|19|53|サファ太|jp;intl;usa;cn|2025-03-13|PRiSM PLUS|N|交互;水;定拍|-|-
+dsht_ydpdkkts52|dsng_6tdyztef69|Åntinomiε|DX|MASTER|14+|14.6|1039|631|98|114|72|124|SAFARi☆CAT|jp;intl;usa;cn|2025-03-13|PRiSM PLUS|N|转圈;绝赞段;扫键;散打;交互;一笔画;水;诈称谱;纵连;爆发;拆弹;体力谱;定拍;大位移|-|-
+
+### 白茄子（玩家外号，指 QZKago Requiem；标准曲名 QZKago Requiem）
+dsht_6fffta7c77|dsng_jg9yfy3wk3|QZKago Requiem|STD|BASIC|7|7.0|306|270|12|11|0|13|-|jp;intl;usa;cn|2018-12-18|FiNALE|N|纵连;定拍|-|-
+dsht_hmthk5akra|dsng_jg9yfy3wk3|QZKago Requiem|STD|ADVANCED|11|11.3|593|509|24|24|0|36|-|jp;intl;usa;cn|2018-12-18|FiNALE|N|转圈;反手;诈称谱;底力谱;纵连|-|-
+dsht_gnd87b4tge|dsng_jg9yfy3wk3|QZKago Requiem|STD|EXPERT|13|13.0|731|580|55|64|0|32|小鳥遊さん|jp;intl;usa;cn|2018-12-18|FiNALE|N|转圈;诈称谱;键盘谱;底力谱;纵连|-|-
+dsht_jrgba5hwpa|dsng_jg9yfy3wk3|QZKago Requiem|STD|MASTER|14+|14.8|1105|838|12|191|0|64|チャン@DP皆伝|jp;intl;usa;cn|2018-12-18|FiNALE|N|转圈;绝赞段;扫键;交互;键盘谱;爆发;体力谱|-|-
+dsht_78emacjcap|dsng_jg9yfy3wk3|QZKago Requiem|STD|REMASTER|14+|14.9|1181|861|19|211|0|90|Garakuta Scramble!|jp;intl;usa;cn|2019-05-09|FiNALE|N|转圈;绝赞段;扫键;交互;诈称谱;底力谱;爆发;体力谱;高物量;大位移|-|-

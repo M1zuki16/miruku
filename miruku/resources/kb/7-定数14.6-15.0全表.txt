@@ -1,0 +1,106 @@
+﻿【定数 14.6–15.0 全表（权威速查）】共 93 行。回答「定数 X 的谱面有哪些」（X 在 14.6–15.0 之间）时，必须以本表为准，逐行列出，收录列原样照抄，不得写「未检索到」，不得增删曲目。
+格式：曲名|类型|难度|等级|定数|物量|谱师|收录
+
+== 定数 15.0（3 张）==
+Xaleid◆scopiX|DX|Re:MASTER|15|15.0|2222|Xaleid◆scopiX|jp;intl;usa
+系ぎて|DX|Re:MASTER|15|15.0|1400|BEYOND THE MEMORiES|jp;intl;usa;cn
+PANDORA PARADOXXX|STD|Re:MASTER|15|15.0|1342|PANDORA PARADOXXX|jp;intl;usa;cn
+
+== 定数 14.9（13 张）==
+躯樹の墓守|DX|MASTER|14+|14.9|1038|超七味星人|jp;intl;usa;cn
+the EmpErroR|STD|Re:MASTER|14+|14.9|1057|-ZONE- SaFaRi|jp;intl;usa;cn
+sølips|DX|MASTER|14+|14.9|973|7.3GHz -Før The Legends-|jp;intl;usa;cn
+Schwarzschild|STD|Re:MASTER|14+|14.9|875|“H”ack underground|jp;intl;usa;cn
+World's end loneliness|DX|MASTER|14+|14.9|1234|翡翠マナ|jp;intl;usa;cn
+QZKago Requiem|STD|Re:MASTER|14+|14.9|1181|Garakuta Scramble!|jp;intl;usa;cn
+Latent Kingdom|DX|MASTER|14+|14.9|1371|Safata.GHz|jp;intl;usa;cn
+Xaleid◆scopiX|DX|MASTER|14+|14.9|2181|KALEIDXSCOPE|jp;intl;usa
+raputa|DX|MASTER|14+|14.9|1316|project raputa|jp;intl;usa;cn
+7 Wonders|DX|MASTER|14+|14.9|1285|7.3GHz|jp;intl;usa
+宙天|DX|MASTER|14+|14.9|1058|BELiZHEL vs Safari|jp;intl;usa;cn
+PANDORA PARADOXXX|STD|MASTER|14+|14.9|1309|PANDORA BOXXX|jp;intl;usa;cn
+World's end BLACKBOX|DX|MASTER|14+|14.9|1322|7sRef -DOVE-|jp;intl;usa
+
+== 定数 14.8（27 张）==
+チューリングの跡|DX|MASTER|14+|14.8|956|譜面-100号|jp;intl;usa;cn
+封焔の135秒|DX|MASTER|14+|14.8|1092|7.3GHz vs Phoenix|jp;intl;usa;cn
+WiPE OUT MEMORIES|DX|MASTER|14+|14.8|1105|maimai Fumen All-Stars|jp;intl;usa;cn
+Heavenly Blast|DX|MASTER|14+|14.8|1169|The ALiEN|jp;intl;usa;cn
+FLΛME/FRΦST|DX|MASTER|14+|14.8|1046|SΛFΛRI/RΦCHER|jp;intl;usa;cn
+Divide et impera!|DX|MASTER|14+|14.8|1225|The Dove|jp;intl;usa;cn
+Customized Justice|DX|MASTER|14+|14.8|1076|サファ太 vs じゃこレモン|jp;intl;usa
+Aegisfortia|DX|MASTER|14+|14.8|1074|Cement Forest|jp
+False Amber (from the Black Bazaar, Or by A Kervan Trader from the Lands Afar, Or Buried Beneath the Shifting Sands That Lead Everywhere but Nowhere)|DX|MASTER|14+|14.8|1192|Safari|jp;intl;usa
+氷滅の135小節|DX|MASTER|14+|14.8|1125|BELiZHEL vs 7.3GHz|jp;intl;usa;cn
+VeRForTe αRtE:VEiN|DX|MASTER|14+|14.8|1064|翡翠マナ -Memoir-|jp;intl;usa;cn
+魔法仕掛けのファンタジア|DX|MASTER|14+|14.8|1055|lynx magical symphony|jp;intl;usa;cn
+OV3RCLOCK|DX|MASTER|14+|14.8|927|LuxizheLemon|jp;intl;usa
+ℝ∈Χ LUNATiCA|DX|MASTER|14+|14.8|1103|BELiZHEL|jp;intl;usa;cn
+Straight into the lights|DX|MASTER|14+|14.8|1111|Jack|jp;intl;usa;cn
+雷切-RAIKIRI-|STD|Re:MASTER|14+|14.8|1167|Phoenix|jp;intl;usa;cn
+Alea jacta est!|STD|Re:MASTER|14+|14.8|1137|小鳥遊さん fused with Phoenix|jp;intl;usa;cn
+the EmpErroR|STD|MASTER|14+|14.8|1057|小鳥遊さん|jp;intl;usa;cn
+Glorious Crown|STD|MASTER|14+|14.8|1150|チャン@DP皆伝 vs Jack|jp;intl;usa;cn
+QZKago Requiem|STD|MASTER|14+|14.8|1105|チャン@DP皆伝|jp;intl;usa;cn
+SILENT BLUE|STD|MASTER|14+|14.8|1086|サファ太|jp;intl;usa;cn
+怒槌|STD|MASTER|14+|14.8|1188|譜面ボーイズからの挑戦状|jp;intl;usa;cn
+Our Wrenally|STD|MASTER|14+|14.8|999|原田ひろゆき|jp;intl;usa;cn
+Excalibur ～Revived resolution～|STD|MASTER|14+|14.8|974|小鳥遊さん|jp;intl;usa;cn
+Garakuta Doll Play|STD|Re:MASTER|14+|14.8|1010|小鳥遊さん|jp;intl;usa;cn
+In Chaos|STD|Re:MASTER|14+|14.8|880|チャン@DP皆伝|jp;intl;usa;cn
+larva|STD|MASTER|14+|14.8|1173|Jack|jp;intl;usa;cn
+
+== 定数 14.7（22 张）==
+系ぎて|DX|MASTER|14+|14.7|1200|maimai TEAM DX|jp;intl;usa;cn
+Apollo|DX|MASTER|14+|14.7|1211|EL DiABLO|jp;intl;usa;cn
+Re:Unknown X|DX|MASTER|14+|14.7|1189|アミノハバキリ|jp;intl;usa;cn
+Valsqotch|DX|MASTER|14+|14.7|1194|jacK on Phoenix|jp;intl;usa;cn
+ガラテアの螺旋|STD|Re:MASTER|14+|14.7|899|サファ太|jp;intl;usa;cn
+KHYMΞXΛ|DX|MASTER|14+|14.7|981|鳩サファzhel|jp;intl;usa;cn
+Metamorphosism|DX|MASTER|14+|14.7|954|はっぴー|jp;intl;usa;cn
+ATLAS RUSH|DX|MASTER|14+|14.7|1045|BELiZHEL|jp;intl;usa
+零號車輛|DX|MASTER|14+|14.7|1143|はっぴー|jp;intl;usa;cn
+VERTeX|STD|MASTER|14+|14.7|888|Jack|jp;intl;usa;cn
+Sky Trails|DX|MASTER|14+|14.7|1052|Luxizhel+カマボコ君+はっぴー|jp;intl;usa
+ANiMA|DX|MASTER|14+|14.7|944|Safazhel|jp;intl;usa
+AMAZING MIGHTYYYY!!!!|STD|MASTER|14+|14.7|1126|ぴちネコ vs Jack|jp;intl;usa;cn
+Break The Speakers|DX|MASTER|14+|14.7|1096|BELiZHEL|jp;intl;usa
+End Time|STD|MASTER|14+|14.7|949|チャン@DP皆伝|jp;intl;usa;cn
+VIIIbit Explorer|DX|MASTER|14+|14.7|999|-ZONE- SaFaRi|jp;intl;usa;cn
+康莊大道|DX|MASTER|14+|14.7|1129|ボコ太|jp;intl;usa;cn
+TEmPTaTiON|DX|MASTER|14+|14.7|1115|小鳥遊さん|jp;intl;usa;cn
+Regulus|DX|MASTER|14+|14.7|999|7.3GHz|jp;intl;usa;cn
+Lia=Fail|DX|MASTER|14+|14.7|1016|-ZONE-Phoenix|jp;intl;usa;cn
+GIGANTØMAKHIA|DX|MASTER|14+|14.7|1149|KOP3rd with 翡翠マナ|jp;intl;usa;cn
+LAMIA|DX|MASTER|14+|14.7|999|譜面ボーイズからの挑戦状|jp;intl;usa;cn
+
+== 定数 14.6（28 张）==
+Fragrance|STD|Re:MASTER|14+|14.6|655|玉子豆腐|jp;intl;usa;cn
+Get U ♭ack|DX|MASTER|14+|14.6|999|Luxizhel|jp;intl;usa
+ラストピースに祝福と栄光を|DX|MASTER|14+|14.6|1399|せめんともり|jp;intl;usa
+BLACK SWAN|DX|MASTER|14+|14.6|966|The ALiEN|jp;intl;usa;cn
+Hurtling Boys|DX|MASTER|14+|14.6|931|鳩ホルダー|jp;intl;usa;cn
+神威|DX|MASTER|14+|14.6|1263|ロシェ@ペンギン|jp;intl;usa;cn
+脳天直撃|DX|MASTER|14+|14.6|1296|小鳥遊さん vs 華火職人|jp;intl;usa;cn
+BREaK! BREaK! BREaK!|DX|MASTER|14+|14.6|1106|サファ太 vs -ZONE- SaFaRi|jp;intl;usa;cn
+源平大戦絵巻テーマソング|STD|Re:MASTER|14+|14.6|722|舞舞10年ズ（チャンとはっぴー）|jp;intl;usa
+Åntinomiε|DX|MASTER|14+|14.6|1039|SAFARi☆CAT|jp;intl;usa;cn
+AMABIE|DX|MASTER|14+|14.6|932|はっぴー|jp;intl;usa;cn
+ジングルベル|DX|MASTER|14+|14.6|929|舞舞10年ズ ～ファイナル～|jp;intl;usa;cn
+Titania|DX|MASTER|14+|14.6|1031|某S氏|jp;intl;usa;cn
+ガラテアの螺旋|STD|MASTER|14+|14.6|859|チャン@DP皆伝|jp;intl;usa;cn
+渦状銀河のシンフォニエッタ|DX|MASTER|14+|14.6|1214|ぴちネコ|jp;intl;usa;cn
+Cryptarithm|DX|MASTER|14+|14.6|995|Safazhel|jp;intl;usa;cn
+mystique as iris|DX|MASTER|14+|14.6|1167|red phoenix|jp;intl;usa;cn
+ViRTUS|DX|MASTER|14+|14.6|1063|jacK on Phoenix & -ZONE- SaFaRi|jp;intl;usa;cn
+Credits|STD|MASTER|14+|14.6|733|譜面-100号|jp;intl;usa;cn
+Λzure Vixen|DX|MASTER|14+|14.6|1289|BELiZHEL|jp;intl;usa;cn
+IF:U|DX|MASTER|14+|14.6|949|The Dove|jp;intl;usa;cn
+雷切-RAIKIRI-|STD|MASTER|14+|14.6|1190|某S氏|jp;intl;usa;cn
+超熊猫的周遊記（ワンダーパンダートラベラー）|DX|MASTER|14+|14.6|1041|Jack|jp;intl;usa;cn
+Yorugao|DX|MASTER|14+|14.6|954|Jack & Licorice Gunjyo|jp;intl;usa;cn
+VERTeX (rintaro soma deconstructed remix)|DX|MASTER|14+|14.6|936|rintaro soma|jp;intl;usa;cn
+Prophesy One|STD|MASTER|14+|14.6|1068|Revo@LC|jp;intl;usa;cn
+雨露霜雪|DX|MASTER|14+|14.6|1211|サファ太 vs Luxizhel|jp;intl;usa;cn
+TiamaT:F minor|STD|MASTER|14+|14.6|1122|小鳥遊さん vs LabiLabi|jp;intl;usa;cn
+
