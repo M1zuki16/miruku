@@ -1,0 +1,46 @@
+{
+    "version":  1,
+    "description":  "第三方百科快照，给 kb_search(scope=wiki) 用；只作背景说明，不参与数值计算。",
+    "capture":  "用真实浏览器打开页面后运行 scripts/wiki_capture.js 导出正文。",
+    "sources":  [
+                    {
+                        "file":  "moegirl-wumengdx.md",
+                        "title":  "Maimai系列/舞萌DX（萌娘百科·国服条目）",
+                        "requested_url":  "https://mobile.moegirl.org.cn/Maimai%E7%B3%BB%E5%88%97/%E8%88%9E%E8%90%8CDX",
+                        "captured_url":  "https://zh.moegirl.org.cn/Maimai%E7%B3%BB%E5%88%97/%E8%88%9E%E8%90%8CDX",
+                        "site":  "萌娘百科（Moegirlpedia）",
+                        "license":  "CC BY-NC-SA 4.0",
+                        "license_url":  "https://zh.moegirl.org.cn/%E8%90%8C%E5%A8%98%E7%99%BE%E7%A7%91:%E8%91%97%E4%BD%9C%E6%9D%83%E4%BF%A1%E6%81%AF",
+                        "note":  "mobile 域名有 Cloudflare 人机验证，改从官方 zh 域名抓同一页面。",
+                        "fetched_at":  "2026-12-07",
+                        "chars":  42501,
+                        "sha256":  "84681ac066f1d18497e874e17c2e93841784c71b4e383209b82eb0115463ad12"
+                    },
+                    {
+                        "file":  "moegirl-maimai-series.md",
+                        "title":  "maimai 系列（萌娘百科）",
+                        "requested_url":  "https://moegirl.uk/Maimai%E7%B3%BB%E5%88%97",
+                        "captured_url":  "https://zh.moegirl.org.cn/Maimai%E7%B3%BB%E5%88%97",
+                        "site":  "萌娘百科（Moegirlpedia）",
+                        "license":  "CC BY-NC-SA 4.0",
+                        "license_url":  "https://zh.moegirl.org.cn/%E8%90%8C%E5%A8%98%E7%99%BE%E7%A7%91:%E8%91%97%E4%BD%9C%E6%9D%83%E4%BF%A1%E6%81%AF",
+                        "note":  "moegirl.uk 是镜像且内容偏旧（还写 PRiSM PLUS），改用官方站的当前版本（MAGiCAL）。",
+                        "fetched_at":  "2026-12-07",
+                        "chars":  77143,
+                        "sha256":  "b3f4c3e5583e23d3ba8e247bd1853ac40809af96990eb4ddb10b6287226ad9e0"
+                    },
+                    {
+                        "file":  "maimai-fandom-zh.md",
+                        "title":  "Maimai中文 维基（Fandom 首页快照）",
+                        "requested_url":  "https://maimai.fandom.com/zh/wiki/Maimai%E4%B8%AD%E6%96%87_%E7%BB%B4%E5%9F%BA",
+                        "captured_url":  "https://maimai.fandom.com/zh/wiki/Maimai%E4%B8%AD%E6%96%87_%E7%BB%B4%E5%9F%BA",
+                        "site":  "Fandom",
+                        "license":  "CC BY-SA 3.0",
+                        "license_url":  "https://www.fandom.com/licensing",
+                        "note":  "该 URL 实际重定向到 wiki 首页；含追加曲列表与期间限定活动，时效性强，只作资料索引。",
+                        "fetched_at":  "2026-12-07",
+                        "chars":  11389,
+                        "sha256":  "0d5cf617aae517f990b494c41c8bc44ce8ce4ff4b75b1bdba3acccc8cf3dee46"
+                    }
+                ]
+}
