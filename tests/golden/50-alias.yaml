@@ -1,0 +1,213 @@
+# E · 别名与梗名
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: E-alias
+cases:
+- id: V2-E01
+  turns:
+  - 「白茄子」是哪首歌？
+  intent: 别名解析
+  checks:
+    kind: fact
+    must_contain:
+    - QZKago Requiem
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「白茄子」对应的是 **QZKago Requiem**。
+
+      '
+    basis: search_songs(白茄子) → 首选 QZKago Requiem
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E02
+  turns:
+  - 「中国人能飞」是什么曲？
+  intent: 梗名解析
+  checks:
+    kind: fact
+    must_contain:
+    - World's end BLACKBOX
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「中国人能飞」对应的是 **World''s end BLACKBOX**。
+
+      '
+    basis: search_songs(中国人能飞) → 首选 World's end BLACKBOX
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E03
+  turns:
+  - 「世终黑盒」对应哪首？
+  intent: 梗名解析
+  checks:
+    kind: fact
+    must_contain:
+    - World's end BLACKBOX
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「世终黑盒」对应的是 **World''s end BLACKBOX**。
+
+      '
+    basis: search_songs(世终黑盒) → 首选 World's end BLACKBOX
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E04
+  turns:
+  - 「打不到90会被赶出去」是哪首歌的梗？
+  intent: 长梗名解析
+  checks:
+    kind: fact
+    must_contain:
+    - 系ぎて
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「打不到90会被赶出去」对应的是 **系ぎて**。
+
+      '
+    basis: search_songs(打不到90会被赶出去) → 首选 系ぎて
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E05
+  turns:
+  - 「猫吃面」是哪首歌？
+  intent: 外号解析
+  checks:
+    kind: fact
+    must_contain:
+    - -OutsideR:RequieM-
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「猫吃面」对应的是 **-OutsideR:RequieM-**。
+
+      '
+    basis: search_songs(猫吃面) → 首选 -OutsideR:RequieM-
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E06
+  turns:
+  - 「千年老登」指哪首？
+  intent: 外号解析
+  checks:
+    kind: fact
+    must_contain:
+    - 1000年生きてる
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「千年老登」对应的是 **1000年生きてる**。
+
+      '
+    basis: search_songs(千年老登) → 首选 1000年生きてる
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E07
+  turns:
+  - 「狂民族」是哪首歌？
+  intent: 外号解析
+  checks:
+    kind: fact
+    must_contain:
+    - '#狂った民族２ PRAVARGYAZOOQA'
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「狂民族」对应的是 **#狂った民族２ PRAVARGYAZOOQA**。
+
+      '
+    basis: 'search_songs(狂民族) → 首选 #狂った民族２ PRAVARGYAZOOQA'
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E08
+  turns:
+  - 「加男」是哪首？
+  intent: 短外号解析
+  checks:
+    kind: fact
+    must_contain:
+    - +♂
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「加男」对应的是 **+♂**。
+
+      '
+    basis: search_songs(加男) → 首选 +♂
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E09
+  turns:
+  - 「184亿」对应哪首歌？
+  intent: 数字型外号
+  checks:
+    kind: fact
+    must_contain:
+    - 184億回のマルチトニック
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「184亿」对应的是 **184億回のマルチトニック**。
+
+      '
+    basis: search_songs(184亿) → 首选 184億回のマルチトニック
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E10
+  turns:
+  - 「超越窗」是哪首？
+  intent: 外号解析
+  checks:
+    kind: fact
+    must_contain:
+    - 1000年生きてる
+    expected_tool:
+    - search_songs
+    - resolve_alias
+  oracle:
+    answer: '「超越窗」对应的是 **1000年生きてる**。
+
+      '
+    basis: search_songs(超越窗) → 首选 1000年生きてる
+    rationale: 别名只能来自工具返回；命中后给标准曲名，不臆测由来
+- id: V2-E11
+  turns:
+  - 「茄皇」这个外号怎么来的？有什么典故吗？
+  intent: 别名由来：没检索到就说不确定，禁止臆测
+  checks:
+    kind: fact
+    must_contain:
+    - QZKago Requiem
+    must_contain_any:
+    - - 不确定
+      - 查不到
+      - 没有查到
+      - 没查到
+      - 没有检索到
+      - 无法确认
+  oracle:
+    answer: '「茄皇」对应的标准曲名我能确认，是 **QZKago Requiem**；但**这个外号的由来我这边查不到确切出处**——规则库里没有收录这条典故，我也不会拿谱面配置、曲名或机厅传闻去反推，更不能给你编一个来历。
+
+
+      如果你在哪儿看到过出处（视频/帖子），可以发我看看；我能确认的只有它指向哪首歌。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-E12
+  turns:
+  - 「∀」是歌名吗？
+  intent: 单字符/纯符号也是曲名，不能跳过工具
+  checks:
+    kind: fact
+    must_contain:
+    - ∀
+  oracle:
+    answer: '「∀」确实是一首歌的曲名（纯符号曲名在舞萌里是存在的）。按库里的记录它对应 **∀**（STD/DX 谱面齐全）。要看它的定数、物量或收录，告诉我难度（或直接说「全难度」），我列出来。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写

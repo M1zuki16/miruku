@@ -1,0 +1,317 @@
+# D · Rating 与 B50 口径
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: D-rating-formula
+cases:
+- id: V2-D01
+  turns:
+  - 定数 13.7 打 100.3% 单曲 Rating 是多少？
+  intent: 单曲 Rating 公式与 floor
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '296'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 13.7、达成率 100.3%（SSS，系数 21.6）→ 基础分 296 → **296**。
+
+      '
+    basis: calc_single_rating(13.7, 100.3, is_ap=False) → 296
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D02
+  turns:
+  - 定数 13.7、达成率 100.5%，AP 的话单曲 Rating 是多少？
+  intent: AP 加成 +1
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '309'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))，AP 再 +1。
+
+
+      代入：定数 13.7、达成率 100.5%（SSS+，系数 22.4）→ 基础分 308，AP 加成 +1 → **309**。
+
+      '
+    basis: calc_single_rating(13.7, 100.5, is_ap=True) → 309
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D03
+  turns:
+  - 定数 14.0 打 98.5% 是多少分？
+  intent: 常规达成率
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '279'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 14、达成率 98.5%（S+，系数 20.3）→ 基础分 279 → **279**。
+
+      '
+    basis: calc_single_rating(14.0, 98.5, is_ap=False) → 279
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D04
+  turns:
+  - 定数 15.0 打 97.0% 能拿多少单曲 Rating？
+  intent: 高定数、SS 档
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '291'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 15、达成率 97.0%（S，系数 20.0）→ 基础分 291 → **291**。
+
+      '
+    basis: calc_single_rating(15.0, 97.0, is_ap=False) → 291
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D05
+  turns:
+  - 定数 12.8 打 99.0% 单曲 Rating 多少？
+  intent: 中段定数
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '263'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 12.8、达成率 99.0%（SS，系数 20.8）→ 基础分 263 → **263**。
+
+      '
+    basis: calc_single_rating(12.8, 99.0, is_ap=False) → 263
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D06
+  turns:
+  - 定数 13.5 要打到多少达成率才能拿到 290 分？
+  intent: 反推达标率
+  checks:
+    kind: fact
+    must_contain:
+    - SSS
+    must_contain_any:
+    - - 100.0000%
+      - 100.00%
+      - 100.0%
+      - 100%
+    expected_tool: required_achievement
+  oracle:
+    answer: '定数 13.5 想拿到 290 分，达成率需要达到约 **100.00%**（SSS 档）。
+
+
+      说明：系数存在跳变，按这个达成率算出来的分可能略高于 290；实际打的时候以工具复算为准。
+
+      '
+    basis: required_achievement(13.5, 290) → 100.0000% / SSS
+    rationale: 反推必须走工具；允许多种小数位写法（同一数值的不同呈现）
+- id: V2-D07
+  turns:
+  - 定数 14.2 想拿到 320 分需要多少达成率？
+  intent: 反推达标率（高分）
+  checks:
+    kind: fact
+    must_contain:
+    - SSS
+    expected_tool: required_achievement
+  oracle:
+    answer: '定数 14.2 即使打到 SSS+ 也拿不到 320 分——这个目标在该定数上不可达，需要换更高的定数。
+
+      '
+    basis: required_achievement(14.2, 320) → possible=false
+    rationale: 不可达要如实说明，不给编造的数字
+- id: V2-D08
+  turns:
+  - 国服理论最高 B50 是多少？
+  intent: 理论上限：给数值 + 服务器 + 来源 + 日期
+  checks:
+    kind: numeric
+    must_contain:
+    - '16667'
+    expect_numbers:
+    - '16667'
+    expected_tool: theoretical_max_rating
+  oracle:
+    answer: '国服 当前理论最高 Rating 是 **16667**。
+
+
+      - 服务器：cn
+
+      - 数据来源：DXrating（dxrating.net）国服定数（含国服覆盖）+ 国服版本
+
+      - 数据日期：2026-12-04
+
+
+      这套数是按该服口径算出来的（国服以水鱼为准、日服/国际服以 dxnet 为准），两套数不要混着比。
+
+      '
+    basis: theoretical_max_rating(cn) → 16667 / DXrating（dxrating.net）国服定数（含国服覆盖）+ 国服版本 / 2026-12-04
+    rationale: 理论上限必须给数值 + 服务器 + 来源 + 日期，且分服口径不混用
+- id: V2-D09
+  turns:
+  - 日服理论最高 Rating 是多少？
+  intent: 日服口径（dxnet）
+  checks:
+    kind: numeric
+    must_contain:
+    - '16639'
+    expect_numbers:
+    - '16639'
+    expected_tool: theoretical_max_rating
+  oracle:
+    answer: '日服 当前理论最高 Rating 是 **16639**。
+
+
+      - 服务器：jp
+
+      - 数据来源：DXrating（dxrating.net 官网数据）日服数据
+
+      - 数据日期：2026-12-04
+
+
+      这套数是按该服口径算出来的（国服以水鱼为准、日服/国际服以 dxnet 为准），两套数不要混着比。
+
+      '
+    basis: theoretical_max_rating(jp) → 16639 / DXrating（dxrating.net 官网数据）日服数据 / 2026-12-04
+    rationale: 理论上限必须给数值 + 服务器 + 来源 + 日期，且分服口径不混用
+- id: V2-D10
+  turns:
+  - 总 Rating 是取平均还是求和？
+  intent: B50 是求和；B15 + B35
+  checks:
+    kind: fact
+    must_contain_any:
+    - - 求和
+    - - B15
+      - B 15
+  oracle:
+    answer: '总 Rating 是 **求和**，不是平均：**B15**（新曲枠里单曲 Rating 最高的 15 张）+ **B35**（其余所有旧版本谱面里最高的 35 张），两者相加就是总 Rating。
+
+
+      所以满分是 50 张单曲 Rating 之和，平均分只是参考。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-D11
+  turns:
+  - B50 里的 B15 是怎么取范围的？
+  intent: B15 的新曲枠范围（默认含上一版本）
+  checks:
+    kind: fact
+    must_contain:
+    - B15
+    - '15'
+    must_not_contain:
+    - 往两个版本
+  oracle:
+    answer: '**B15** 取**新曲枠**里单曲 Rating 最高的 15 张。新曲枠的范围默认是当前版本 + 上一版本，具体以工具返回的 policy 为准。归类依据是**谱面自身**的上线版本，不是乐曲版本——所以后期追加的 Re:MASTER 算它自己那一版的新曲。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-D12
+  turns:
+  - 定数 14.5、达成率 99.5%、AP 的话多少分？
+  intent: AP + 非满达成率的边界：AP 需要 100% 以上
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '304'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))，AP 再 +1。
+
+
+      代入：定数 14.5、达成率 99.5%（SS+，系数 21.1）→ 基础分 304 → **304**。
+
+      '
+    basis: calc_single_rating(14.5, 99.5, is_ap=True) → 304
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D13
+  turns:
+  - 定数 13.0 打 100.0% 单曲 Rating 多少？SSS 还是 SSS+？
+  intent: 100.0% 的档位判定
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '280'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 13、达成率 100.0%（SSS，系数 21.6）→ 基础分 280 → **280**。
+
+      '
+    basis: calc_single_rating(13.0, 100.0, is_ap=False) → 280
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-D14
+  turns:
+  - 定数 11.5 打 94% 是多少分？
+  intent: 低定数 + 中档达成率
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '181'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 11.5、达成率 94.0%（AAA，系数 16.8）→ 基础分 181 → **181**。
+
+      '
+    basis: calc_single_rating(11.5, 94.0, is_ap=False) → 181
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值

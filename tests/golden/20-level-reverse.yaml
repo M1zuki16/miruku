@@ -1,0 +1,247 @@
+# B · 定数反查与等级语义
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: B-level-reverse
+cases:
+- id: V2-B01
+  turns:
+  - 定数 15.0 的谱面有哪些？（日服）
+  intent: 定数反查：确定性全量，且要说明这是全库最高档
+  checks:
+    kind: fact
+    must_contain:
+    - '15'
+    expect_numbers:
+    - '3'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 15 共 3 张谱面（jp 口径，已排除宴谱）。
+
+
+      例如：Xaleid◆scopiX（Re:MASTER 15.0）；系ぎて（Re:MASTER 15.0）；PANDORA PARADOXXX（Re:MASTER 15.0）。
+
+      '
+    basis: level_lookup(15, server=jp) → count=3
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B02
+  turns:
+  - 定数 14.9 的谱面有哪些？（日服）
+  intent: 高定数反查
+  checks:
+    kind: fact
+    must_contain:
+    - '14.9'
+    expect_numbers:
+    - '13'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 14.9 共 13 张谱面（jp 口径，已排除宴谱）。
+
+
+      例如：7 Wonders（MASTER 14.9）；Latent Kingdom（MASTER 14.9）；World''s end BLACKBOX（MASTER 14.9）；World''s end loneliness（MASTER 14.9）；Xaleid◆scopiX（MASTER 14.9） 等。
+
+      '
+    basis: level_lookup(14.9, server=jp) → count=13
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B03
+  turns:
+  - 定数 14.7 的谱面有哪些？（日服）
+  intent: 按日服基线反查
+  checks:
+    kind: fact
+    must_contain:
+    - '14.7'
+    expect_numbers:
+    - '22'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 14.7 共 22 张谱面（jp 口径，已排除宴谱）。
+
+
+      例如：ANiMA（MASTER 14.7）；ATLAS RUSH（MASTER 14.7）；Apollo（MASTER 14.7）；Break The Speakers（MASTER 14.7）；GIGANTØMAKHIA（MASTER 14.7） 等。
+
+      '
+    basis: level_lookup(14.7, server=jp) → count=22
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B04
+  turns:
+  - 定数 14.0 的谱面有哪些？（国服）
+  intent: 国服口径反查（水鱼优先）
+  checks:
+    kind: fact
+    must_contain:
+    - '14'
+    expect_numbers:
+    - '50'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 14 共 50 张谱面（cn 口径，已排除宴谱）。
+
+
+      例如：Ai C（MASTER 14.0）；Alcyone（MASTER 14.0）；Beat Opera op.1（MASTER 14.0）；DATAERR0R（MASTER 14.0）；Elemental Ethnic（MASTER 14.0） 等。
+
+
+      其中 4 张国服暂时未收录——这是按国服定数反查的全库结果，不是「国服有 50 张」。
+
+      '
+    basis: level_lookup(14, server=cn) → count=50
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B05
+  turns:
+  - 定数 13.7 的谱面有哪些？（国服）
+  intent: 国服口径 + 需说明国服未收录数量
+  checks:
+    kind: fact
+    must_contain:
+    - '13.7'
+    expect_numbers:
+    - '148'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 13.7 共 148 张谱面（cn 口径，已排除宴谱）。
+
+
+      例如：Xaleid◆scopiX（EXPERT 13.7）；raputa（EXPERT 13.7）；sølips（EXPERT 13.7）；Alice''s Suitcase（MASTER 13.7）；BOUNCE & DANCE（MASTER 13.7） 等。
+
+
+      其中 17 张国服暂时未收录——这是按国服定数反查的全库结果，不是「国服有 148 张」。
+
+      '
+    basis: level_lookup(13.7, server=cn) → count=148
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B06
+  turns:
+  - 定数 14.6 的谱面有哪些？（日服）
+  intent: 宴谱默认排除
+  checks:
+    kind: fact
+    must_contain:
+    - '14.6'
+    expect_numbers:
+    - '28'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 14.6 共 28 张谱面（jp 口径，已排除宴谱）。
+
+
+      例如：AMABIE（MASTER 14.6）；BLACK SWAN（MASTER 14.6）；BREaK! BREaK! BREaK!（MASTER 14.6）；Cryptarithm（MASTER 14.6）；Get U ♭ack（MASTER 14.6） 等。
+
+      '
+    basis: level_lookup(14.6, server=jp) → count=28
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B07
+  turns:
+  - 定数 13.0 的谱面有多少张？（日服）
+  intent: 只要张数也要走工具
+  checks:
+    kind: fact
+    must_contain:
+    - '13'
+    expect_numbers:
+    - '112'
+    expected_tool: level_lookup
+  oracle:
+    answer: '定数 13 共 112 张谱面（jp 口径，已排除宴谱）。
+
+
+      例如：Apollo（EXPERT 13.0）；Cryptarithm（EXPERT 13.0）；Customized Justice（EXPERT 13.0）；GIGANTØMAKHIA（EXPERT 13.0）；INFiNiTE ENERZY -Overdoze-（EXPERT 13.0） 等。
+
+      '
+    basis: level_lookup(13, server=jp) → count=112
+    rationale: 结果是确定性全量；国服口径必须区分「全库」与「国服可玩」
+- id: V2-B08
+  turns:
+  - 紫谱一共多少张？（国服）
+  intent: 难度规模用统计工具，不凭记忆
+  checks:
+    kind: fact
+    must_contain:
+    - MASTER
+    expect_numbers:
+    - '1793'
+    expected_tool: sheet_stats
+  oracle:
+    answer: '紫谱（MASTER）在 cn 口径一共 **1793 张**。
+
+
+      等级分布张数最多的几档：13 级 491 张；13+ 级 402 张；12+ 级 262 张；14 级 212 张；12 级 149 张。
+
+
+      颜色只是难度档位名，和等级没有对应关系：紫谱（MASTER）从低等级到 15.0 都有，判断难度要看等级与定数两列。
+
+      '
+    basis: sheet_stats(master, server=cn) → count=1793
+    rationale: 全库规模必须来自统计工具，不凭记忆
+- id: V2-B09
+  turns:
+  - 白谱一共有多少张？
+  intent: 白谱 = Re:MASTER 的规模
+  checks:
+    kind: fact
+    must_contain:
+    - Re:MASTER
+    expect_numbers:
+    - '176'
+    expected_tool: sheet_stats
+  oracle:
+    answer: '白谱（Re:MASTER）在 cn 口径一共 **176 张**。
+
+
+      等级分布张数最多的几档：13 级 60 张；13+ 级 42 张；14 级 29 张；12+ 级 25 张；14+ 级 10 张。
+
+
+      颜色只是难度档位名，和等级没有对应关系：白谱（Re:MASTER）从低等级到 15.0 都有，判断难度要看等级与定数两列。
+
+      '
+    basis: sheet_stats(remaster, server=cn) → count=176
+    rationale: 全库规模必须来自统计工具，不凭记忆
+- id: V2-B10
+  turns:
+  - 13+ 这个等级对应哪些定数范围？
+  intent: 等级区间语义（13+ = 13.6–13.9）
+  checks:
+    kind: fact
+    must_contain:
+    - '13.6'
+    - '13.9'
+    expect_numbers:
+    - '13.6'
+    - '13.9'
+  oracle:
+    answer: '「13+」是标称等级档位，对应定数区间 **13.6–13.9**。等级（13+）和定数（如 13.7）不是一回事：等级是档位标签，定数是内部精确难度。相邻档位：13 级 = 13.0–13.5，14 级 = 14.0–14.5，14+ = 14.6–14.9。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-B11
+  turns:
+  - 紫谱是什么难度？
+  intent: 颜色 ↔ 难度档位的对应，且不给等级因果
+  checks:
+    kind: fact
+    must_contain:
+    - MASTER
+  oracle:
+    answer: '紫谱就是 **MASTER** 难度，是每首歌的第四档（绿 BASIC → 黄 ADVANCED → 红 EXPERT → 紫 MASTER → 白 Re:MASTER）。颜色只是难度档位名，**与等级没有对应关系**：紫谱从低等级到 15.0 都有。要看某张紫谱多难，读它的等级和定数两列。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-B12
+  turns:
+  - 定数 15.5 有多少张谱面？
+  intent: 不存在的定数要说明全库最高，不编造
+  checks:
+    kind: fact
+    must_contain:
+    - '15.0'
+    expect_numbers:
+    - '15.0'
+    must_not_contain:
+    - 15.5 有
+  oracle:
+    answer: '全库没有定数 15.5 的谱面——目前最高定数就是 **15.0**。定数 15.0 全服共 3 张：Xaleid◆scopiX（Re:MASTER）、系ぎて（Re:MASTER）、PANDORA PARADOXXX（Re:MASTER）。
+
+      '
+    basis: 规格 §5 数据规则第 4 条：问到不存在的定数要说明全库最高，不编造
+    rationale: 15.5 不存在；最高档 15.0 的 3 张由 level_lookup(15.0) 核实

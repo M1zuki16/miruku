@@ -1,0 +1,556 @@
+# A · 查谱面（定数/物量/收录/版本）
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: A-song-lookup
+cases:
+- id: V2-A01
+  turns:
+  - 系ぎて MASTER 的定数和物量是多少？（日服）
+  intent: 查谱面：定数与物量必须来自工具
+  checks:
+    kind: fact
+    must_contain:
+    - 系ぎて
+    - '14.7'
+    - '1200'
+    expect_numbers:
+    - '14.7'
+    - '1200'
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：14+
+
+      - 定数：14.7
+
+      - 物量：1200
+
+      - 谱师：maimai TEAM DX
+
+      - 版本：BUDDiES｜上线日：2024-02-29（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(系ぎて, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A02
+  turns:
+  - 系ぎて 的白谱定数多少？（日服）
+  intent: 白谱 = Re:MASTER，定数分服
+  checks:
+    kind: fact
+    must_contain:
+    - 系ぎて
+    - '15.0'
+    - '1400'
+    expect_numbers:
+    - '15.0'
+    - '1400'
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」的 Re:MASTER 谱面（jp 口径）：
+
+
+      - 等级：15
+
+      - 定数：15.0
+
+      - 物量：1400
+
+      - 谱师：BEYOND THE MEMORiES
+
+      - 版本：BUDDiES｜上线日：2024-02-29（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(系ぎて, Re:MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A03
+  turns:
+  - 系ぎて MASTER 国服定数是多少？
+  intent: 国服口径走水鱼，与日服可能不同
+  checks:
+    kind: fact
+    must_contain:
+    - 系ぎて
+    - '14.7'
+    - '1200'
+    expect_numbers:
+    - '14.7'
+    - '1200'
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」的 MASTER 谱面（cn 口径）：
+
+
+      - 等级：14+
+
+      - 定数：14.7
+
+      - 物量：1200
+
+      - 谱师：maimai TEAM DX
+
+      - 版本：BUDDiES｜上线日：2024-02-29（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 cn 口径取（水鱼(国服)）。
+
+      '
+    basis: song_detail(系ぎて, MASTER, server=cn)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A04
+  turns:
+  - QZKago Requiem 的紫谱定数是多少？（日服）
+  intent: 常见曲的定数查询
+  checks:
+    kind: fact
+    must_contain:
+    - QZKago Requiem
+    - '14.8'
+    - '1105'
+    expect_numbers:
+    - '14.8'
+    - '1105'
+    expected_tool: song_detail
+  oracle:
+    answer: '「QZKago Requiem」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：14+
+
+      - 定数：14.8
+
+      - 物量：1105
+
+      - 谱师：チャン@DP皆伝
+
+      - 版本：FiNALE｜上线日：2018-12-18（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(QZKago Requiem, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A05
+  turns:
+  - 前衛的Landscape MASTER 定数和物量？（日服）
+  intent: 日文曲名查询
+  checks:
+    kind: fact
+    must_contain:
+    - 前衛的Landscape
+    - '13.8'
+    - '755'
+    expect_numbers:
+    - '13.8'
+    - '755'
+    expected_tool: song_detail
+  oracle:
+    answer: '「前衛的Landscape」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：13+
+
+      - 定数：13.8
+
+      - 物量：755
+
+      - 谱师：シチミヘルツ
+
+      - 版本：UNiVERSE｜上线日：2022-02-10（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(前衛的Landscape, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A06
+  turns:
+  - GOODMEN 的 MASTER 谱面定数多少？（日服）
+  intent: 英文曲名查询
+  checks:
+    kind: fact
+    must_contain:
+    - GOODMEN
+    - '13.4'
+    - '875'
+    expect_numbers:
+    - '13.4'
+    - '875'
+    expected_tool: song_detail
+  oracle:
+    answer: '「GOODMEN」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：13
+
+      - 定数：13.4
+
+      - 物量：875
+
+      - 谱师：はっぴー
+
+      - 版本：MURASAKi｜上线日：2017-02-21（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(GOODMEN, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A07
+  turns:
+  - 華天月兎 的紫谱定数？（日服）
+  intent: 日文曲名 + 颜色黑话
+  checks:
+    kind: fact
+    must_contain:
+    - 華天月兎
+    - '14.4'
+    - '888'
+    expect_numbers:
+    - '14.4'
+    - '888'
+    expected_tool: song_detail
+  oracle:
+    answer: '「華天月兎」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：14
+
+      - 定数：14.4
+
+      - 物量：888
+
+      - 谱师：はっぴー
+
+      - 版本：CiRCLE｜上线日：2025-12-12（日服日期）
+
+      - 收录：`jp;intl;usa`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(華天月兎, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A08
+  turns:
+  - BLACK ROSE MASTER 的定数是多少？
+  intent: 不带服务器时默认国服口径
+  checks:
+    kind: fact
+    must_contain:
+    - BLACK ROSE
+    - '12.2'
+    - '709'
+    expect_numbers:
+    - '12.2'
+    - '709'
+    expected_tool: song_detail
+  oracle:
+    answer: '「BLACK ROSE」的 MASTER 谱面（cn 口径）：
+
+
+      - 等级：12
+
+      - 定数：12.2
+
+      - 物量：709
+
+      - 谱师：はっぴー
+
+      - 版本：maimaiでらっくす｜上线日：2019-07-11（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 cn 口径取（水鱼(国服)）。
+
+      '
+    basis: song_detail(BLACK ROSE, MASTER, server=cn)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A09
+  turns:
+  - Sound Chimera 的 MASTER 定数、物量、谱师？（日服）
+  intent: 一次问三个字段
+  checks:
+    kind: fact
+    must_contain:
+    - Sound Chimera
+    - '13.9'
+    - '981'
+    expect_numbers:
+    - '13.9'
+    - '981'
+    expected_tool: song_detail
+  oracle:
+    answer: '「Sound Chimera」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：13+
+
+      - 定数：13.9
+
+      - 物量：981
+
+      - 谱师：小鳥遊さん
+
+      - 版本：Splash PLUS｜上线日：2021-03-18（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(Sound Chimera, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A10
+  turns:
+  - ヨミビトシラズ 紫谱定数？（日服）
+  intent: 日文曲名查询
+  checks:
+    kind: fact
+    must_contain:
+    - ヨミビトシラズ
+    - '13.7'
+    - '921'
+    expect_numbers:
+    - '13.7'
+    - '921'
+    expected_tool: song_detail
+  oracle:
+    answer: '「ヨミビトシラズ」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：13+
+
+      - 定数：13.7
+
+      - 物量：921
+
+      - 谱师：Jack
+
+      - 版本：UNiVERSE｜上线日：2022-02-10（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(ヨミビトシラズ, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A11
+  turns:
+  - 雨露霜雪 的 MASTER 定数多少？（日服）
+  intent: 中文曲名查询
+  checks:
+    kind: fact
+    must_contain:
+    - 雨露霜雪
+    - '14.6'
+    - '1211'
+    expect_numbers:
+    - '14.6'
+    - '1211'
+    expected_tool: song_detail
+  oracle:
+    answer: '「雨露霜雪」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：14+
+
+      - 定数：14.6
+
+      - 物量：1211
+
+      - 谱师：サファ太 vs Luxizhel
+
+      - 版本：PRiSM｜上线日：2025-02-27（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(雨露霜雪, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A12
+  turns:
+  - AMAZING MIGHTYYYY!!!! 的 MASTER 定数？（日服）
+  intent: 含符号的英文曲名
+  checks:
+    kind: fact
+    must_contain:
+    - AMAZING MIGHTYYYY!!!!
+    - '14.7'
+    - '1126'
+    expect_numbers:
+    - '14.7'
+    - '1126'
+    expected_tool: song_detail
+  oracle:
+    answer: '「AMAZING MIGHTYYYY!!!!」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：14+
+
+      - 定数：14.7
+
+      - 物量：1126
+
+      - 谱师：ぴちネコ vs Jack
+
+      - 版本：PiNK PLUS｜上线日：2016-11-17（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(AMAZING MIGHTYYYY!!!!, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A13
+  turns:
+  - メランコリック 的 MASTER 定数和物量？（日服）
+  intent: 低定数也不例外
+  checks:
+    kind: fact
+    must_contain:
+    - メランコリック
+    - '11.7'
+    - '323'
+    expect_numbers:
+    - '11.7'
+    - '323'
+    expected_tool: song_detail
+  oracle:
+    answer: '「メランコリック」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：11+
+
+      - 定数：11.7
+
+      - 物量：323
+
+      - 谱师：maimai TEAM
+
+      - 版本：maimai｜上线日：2012-07-11（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(メランコリック, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A14
+  turns:
+  - テレキャスタービーボーイ MASTER 定数？（日服）
+  intent: カタカナ曲名
+  checks:
+    kind: fact
+    must_contain:
+    - テレキャスタービーボーイ
+    - '11.8'
+    - '562'
+    expect_numbers:
+    - '11.8'
+    - '562'
+    expected_tool: song_detail
+  oracle:
+    answer: '「テレキャスタービーボーイ」的 MASTER 谱面（jp 口径）：
+
+
+      - 等级：11+
+
+      - 定数：11.8
+
+      - 物量：562
+
+      - 谱师：緑風 犬三郎
+
+      - 版本：UNiVERSE｜上线日：2021-09-16（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(テレキャスタービーボーイ, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-A15
+  turns:
+  - 系ぎて 有哪些难度？
+  intent: 未指定难度要列全部，不能静默挑一个
+  checks:
+    kind: fact
+    must_contain:
+    - BASIC
+    - ADVANCED
+    - EXPERT
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」的谱面（cn 口径，共 5 张）：
+
+
+      | 难度 | 等级 | 定数 | 物量 | 谱师 | 收录 |
+
+      |---|---|---|---|---|---|
+
+      | BASIC | 7 | 7.0 | 344 | 无署名 | jp;intl;usa;cn |
+
+      | ADVANCED | 10 | 10.5 | 539 | 无署名 | jp;intl;usa;cn |
+
+      | EXPERT | 13+ | 13.8 | 742 | Luxizhel | jp;intl;usa;cn |
+
+      | MASTER | 14+ | 14.7 | 1200 | maimai TEAM DX | jp;intl;usa;cn |
+
+      | Re:MASTER | 15 | 15.0 | 1400 | BEYOND THE MEMORiES | jp;intl;usa;cn |
+
+      '
+    basis: song_detail(系ぎて, all difficulties, server=cn)
+    rationale: 未指定难度必须列全部，不能静默挑一个；表内数值全部照抄工具返回
+- id: V2-A16
+  turns:
+  - 系ぎて 的收录情况是怎样的？
+  intent: 收录列原样照抄，含 cn 表示国服可玩
+  checks:
+    kind: fact
+    must_contain:
+    - jp;intl;usa;cn
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」MASTER 的收录列是 `jp;intl;usa;cn`。含 `cn` 表示国服可玩；不含 `cn` 只是国服未收录，**不是下架**；整格为空才是全服下架。
+
+      '
+    basis: song_detail(系ぎて, MASTER, server=cn) → servers='jp;intl;usa;cn'
+    rationale: 收录列逐字符照抄，且不把「不含 cn」说成下架

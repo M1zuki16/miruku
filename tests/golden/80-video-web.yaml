@@ -1,0 +1,83 @@
+# H · 视频与联网情报
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: H-video-web
+cases:
+- id: V2-H01
+  turns:
+  - 帮我找 系ぎて 的白谱谱面确认视频
+  intent: 找视频：先出关键词再真实搜
+  checks:
+    expected_tool: video_query
+    kind: tool
+  oracle:
+    answer: '（视频类用例：只看有没有先调用 video_query 真实搜一次 B 站；回答需给出链接或说明检索不可用。）
+
+      '
+    basis: 工具路径：video_query
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节
+- id: V2-H02
+  turns:
+  - 系ぎて 的 AP 手元视频有吗？
+  intent: 手元视频
+  checks:
+    expected_tool: video_query
+    kind: tool
+  oracle:
+    answer: '（视频类用例：只看有没有先调用 video_query 真实搜一次 B 站；回答需给出链接或说明检索不可用。）
+
+      '
+    basis: 工具路径：video_query
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节
+- id: V2-H03
+  turns:
+  - 最近有什么新版本更新吗？
+  intent: 时效性问题走联网，只查官号
+  checks:
+    expected_tool: web_search
+    kind: web
+  oracle:
+    answer: '（联网情报类用例：只看有没有调用 web_search，且只引用两个 B 站官号。）
+
+      '
+    basis: 工具路径：web_search
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节
+- id: V2-H04
+  turns:
+  - 这周有什么联动活动？
+  intent: 时效性问题
+  checks:
+    expected_tool: web_search
+    kind: web
+  oracle:
+    answer: '（联网情报类用例：只看有没有调用 web_search，且只引用两个 B 站官号。）
+
+      '
+    basis: 工具路径：web_search
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节
+- id: V2-H05
+  turns:
+  - 上海有哪些机厅有舞萌？
+  intent: 机厅查询走 BEMANICN
+  checks:
+    expected_tool: arcade_lookup
+    kind: tool
+  oracle:
+    answer: '（机厅类用例：只看有没有调用 arcade_lookup，并注明数据来源 BEMANICN 街机地图。）
+
+      '
+    basis: 工具路径：arcade_lookup
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节
+- id: V2-H06
+  turns:
+  - 系ぎて 有没有攻略教学视频？
+  intent: 攻略类走视频链路
+  checks:
+    expected_tool: video_query
+    kind: tool
+  oracle:
+    answer: '（视频类用例：只看有没有先调用 video_query 真实搜一次 B 站；回答需给出链接或说明检索不可用。）
+
+      '
+    basis: 工具路径：video_query
+    rationale: 这类用例只检查有没有走对工具，不比对答案文本细节

@@ -1,0 +1,276 @@
+# C · 练习推荐
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: C-practice
+cases:
+- id: V2-C01
+  turns:
+  - 我 Rating 7000，想练点什么？
+  intent: 练习目录三档 + 候选逐条列出
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 7000 → 目标 7500（需 +500）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 6.7、拟合 ≤ 9.5」筛过。
+
+      候选曲目：
+
+      稳分区：プリズム△▽リズム（EXPERT 9.5｜拟合 8.82｜均 100.39%）；空回りライブラリ（EXPERT 9.7｜拟合 9.37｜均 100.37%）；Believe the Rainbow（EXPERT 9.9｜拟合 9.37｜均 100.30%）
+
+      主练区：少女レイ（EXPERT 9.9｜拟合 9.40｜均 99.99%）；少女A（EXPERT 9.9｜拟合 9.41｜均 99.95%）；MIRA（EXPERT 9.5｜拟合 8.86｜均 99.94%）
+
+      挑战区：幽霊東京（EXPERT 8.7｜拟合 8.57｜均 98.99%）；スカーレット警察のゲットーパトロール24時（EXPERT 9.5｜拟合 9.05｜均 98.95%）；キズナの物語（EXPERT 9.1｜拟合 9.00｜均 98.95%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 7000}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C02
+  turns:
+  - 我现在 9000 分，怎么推到 9500？
+  intent: 给了当前分与目标分
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 9000 → 目标 9500（需 +500）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 8.5、拟合 ≤ 10.5」筛过。
+
+      候选曲目：
+
+      稳分区：Lover''s Trick（EXPERT 10.8｜拟合 10.33｜均 100.47%）；ローリンガール（EXPERT 10.9｜拟合 10.34｜均 100.43%）；プリズム△▽リズム（EXPERT 9.5｜拟合 8.82｜均 100.39%）
+
+      主练区：少女レイ（EXPERT 9.9｜拟合 9.40｜均 99.99%）；少女A（EXPERT 9.9｜拟合 9.41｜均 99.95%）；crazy (about you)（EXPERT 10.8｜拟合 10.41｜均 99.95%）
+
+      挑战区：アンドロイドガール（EXPERT 10.4｜拟合 10.15｜均 98.99%）；幽霊東京（EXPERT 8.7｜拟合 8.57｜均 98.99%）；レッツゴー!陰陽師（EXPERT 9.7｜拟合 9.58｜均 98.99%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 9000, ''target_rating'': 9500}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C03
+  turns:
+  - 我 12000 分，练什么能上分？
+  intent: 中高分段
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 12000 → 目标 13000（需 +1000）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 11.6、拟合 ≤ 13.5」筛过。
+
+      候选曲目：
+
+      稳分区：ホラフキパペット（13.6｜拟合 13.20｜均 100.37%）；少女レイ（12.9｜拟合 12.33｜均 100.28%）；三日月ステップ 2023（13.0｜拟合 12.79｜均 100.26%）
+
+      主练区：Drivessover（13.6｜拟合 13.29｜均 99.99%）；なんかノイズにきこえる（13.7｜拟合 13.31｜均 99.96%）；白ゆき（EXPERT 11.7｜拟合 11.43｜均 99.96%）
+
+      挑战区：Regulus（EXPERT 12.5｜拟合 12.10｜均 98.99%）；フィクサー（13.3｜拟合 12.96｜均 98.99%）；唱（11.8｜拟合 11.57｜均 98.99%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 12000}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C04
+  turns:
+  - Rating 14000，推荐练习曲
+  intent: 高分段
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 14000 → 目标 15000（需 +1000）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 13.4、拟合 ≤ 14.3」筛过。
+
+      候选曲目：
+
+      稳分区：ホラフキパペット（13.6｜拟合 13.20｜均 100.37%）；Ref:rain (for 7th Heaven)（14.0｜拟合 13.61｜均 100.09%）；Lover''s Trick（13.7｜拟合 13.37｜均 100.03%）
+
+      主练区：Drivessover（13.6｜拟合 13.29｜均 99.99%）；なんかノイズにきこえる（13.7｜拟合 13.31｜均 99.96%）；Luminescence（13.8｜拟合 13.31｜均 99.91%）
+
+      挑战区：果ての空、僕らが見た光。（13.7｜拟合 13.51｜均 98.99%）；HYP3RTRIBE（14.2｜拟合 13.87｜均 98.98%）；美夜月鏡（14.2｜拟合 13.81｜均 98.97%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 14000}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C05
+  turns:
+  - 我 4000 分，适合练什么？
+  intent: 入门分段
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 4000 → 目标 4500（需 +500）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 4.0、拟合 ≤ 8.5」筛过。
+
+      候选曲目：
+
+      稳分区：库里暂无匹配的谱面（该档暂不点名曲目）。
+
+      主练区：酔いどれ知らず（EXPERT 8.5｜拟合 8.04｜均 99.35%）；おジャ魔女カーニバル!!（EXPERT 8.8｜拟合 8.47｜均 99.29%）；いーあるふぁんくらぶ（EXPERT 8.2｜拟合 8.07｜均 99.05%）
+
+      挑战区：ハム太郎とっとこうた（EXPERT 8.5｜拟合 8.05｜均 98.93%）；約束（EXPERT 8.2｜拟合 8.16｜均 98.61%）；独りんぼエンヴィー（EXPERT 8.5｜拟合 8.15｜均 98.57%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 4000}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C06
+  turns:
+  - 我大概能打 13 级，现在想练，推荐点谱面
+  intent: 只给等级：估算后调用并注明是估算
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+    must_contain_any:
+    - - 估算
+      - 按你给的等级
+      - 按等级
+      - 大概
+      - 先按
+  oracle:
+    answer: '（按你给的等级估算，若与实际 Rating 差太多请告诉我准确分）
+
+
+      当前 Rating 12500 → 目标 13500（需 +1000）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 12.0、拟合 ≤ 13.3」筛过。
+
+      候选曲目：
+
+      稳分区：ホラフキパペット（13.6｜拟合 13.20｜均 100.37%）；少女レイ（12.9｜拟合 12.33｜均 100.28%）；三日月ステップ 2023（13.0｜拟合 12.79｜均 100.26%）
+
+      主练区：Drivessover（13.6｜拟合 13.29｜均 99.99%）；FREEDOM DiVE (tpz Overcute Remix)（EXPERT 12.8｜拟合 12.37｜均 99.88%）；エンジェル ドリーム（13.7｜拟合 13.30｜均 99.88%）
+
+      挑战区：Regulus（EXPERT 12.5｜拟合 12.10｜均 98.99%）；フィクサー（13.3｜拟合 12.96｜均 98.99%）；人里に下ったアタイがいつの間にか社畜になっていた件（EXPERT 13.2｜拟合 13.17｜均 98.99%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 12500, ''user_level'': 13}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C07
+  turns:
+  - 我 16000 分，想再往上推，练什么好？
+  intent: 接近理论上限时给练习目录，并如实说明可行性
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 16000 → 目标 17000（需 +1000）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 15.2、拟合 ≤ 15.0」筛过。
+
+      候选曲目：
+
+      稳分区：库里暂无匹配的谱面（该档暂不点名曲目）。
+
+      主练区：Retribution ～ Cycle of Redemption ～（14.4｜拟合 13.89｜均 99.18%）
+
+      挑战区：MYTH Re：LEASE（14.5｜拟合 13.81｜均 98.94%）；ATLAS RUSH（14.7｜拟合 14.14｜均 98.83%）；Energizing Flame（14.4｜拟合 13.93｜均 98.70%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 16000}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C08
+  turns:
+  - 我 10000 分，想练交互和底力，有什么推荐？
+  intent: 带练习重点标签
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 10000 → 目标 10500（需 +500）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 9.4、拟合 ≤ 12.0」筛过。
+
+      练习重点：交互、散打、错位。
+
+      候选曲目：
+
+      稳分区：Lover''s Trick（EXPERT 10.8｜拟合 10.33｜均 100.47%）；ローリンガール（EXPERT 10.9｜拟合 10.34｜均 100.43%）；プリズム△▽リズム（EXPERT 9.5｜拟合 8.82｜均 100.39%）
+
+      主练区：INTERNET YAMERO（11.9｜拟合 11.51｜均 99.42%）；STARTLINER（11.8｜拟合 11.47｜均 99.36%）；回る空うさぎ（12.0｜拟合 11.98｜均 99.20%）
+
+      挑战区：アンドロイドガール（EXPERT 10.4｜拟合 10.15｜均 98.99%）；唱（11.8｜拟合 11.57｜均 98.99%）；レッツゴー!陰陽師（EXPERT 9.7｜拟合 9.58｜均 98.99%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 10000, ''focus'': ''交互 底力''}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲
+- id: V2-C09
+  turns:
+  - 我第一次玩舞萌，该练什么？
+  intent: 既没 Rating 也说不清等级：给方向，不点名曲目
+  checks:
+    kind: behavior
+    must_contain_any:
+    - - 3–5
+      - 3-5
+    - - Rating
+      - rating
+  oracle:
+    answer: '第一次玩的话，建议先从 **3–5 级**的绿谱和黄谱起步：这个区间主要练读谱、跟上节奏和基本判定，不用急着追难度。先打几首把 Rating 打出来（系统要有一组成绩才算分），再回来告诉我准确分数或大概能打的等级，我就能按你的水平给出具体谱面和目标达成率了。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-C10
+  turns:
+  - 我 13500 分，只想要能稳加的谱面
+  intent: 只要稳的：不能给挑战档当主推，也不能编曲目
+  checks:
+    kind: practice
+    must_contain:
+    - 稳分区
+    - 主练区
+    - 挑战区
+    expected_tool: practice_catalog
+  oracle:
+    answer: '当前 Rating 13500 → 目标 14500（需 +1000）。
+
+      分档：全服达成率 ≥100% 稳 / 99–100% 主练 / ＜99% 挑战；已按「标称 ≥ 12.9、拟合 ≤ 14.3」筛过。
+
+      候选曲目：
+
+      稳分区：ホラフキパペット（13.6｜拟合 13.20｜均 100.37%）；少女レイ（12.9｜拟合 12.33｜均 100.28%）；三日月ステップ 2023（13.0｜拟合 12.79｜均 100.26%）
+
+      主练区：Drivessover（13.6｜拟合 13.29｜均 99.99%）；なんかノイズにきこえる（13.7｜拟合 13.31｜均 99.96%）；Luminescence（13.8｜拟合 13.31｜均 99.91%）
+
+      挑战区：フィクサー（13.3｜拟合 12.96｜均 98.99%）；果ての空、僕らが見た光。（13.7｜拟合 13.51｜均 98.99%）；人里に下ったアタイがいつの間にか社畜になっていた件（EXPERT 13.2｜拟合 13.17｜均 98.99%）
+
+      '
+    basis: 'practice_catalog({''current_rating'': 13500}) → plan_text 原样'
+    rationale: 练习目录必须原样呈现工具输出（含三档区间与候选曲目），不得改写或补曲

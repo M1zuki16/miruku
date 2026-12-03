@@ -1,0 +1,293 @@
+# F · 边界与异常输入
+# 生成物：由 scripts/build_golden_v2.py 从 questions-v2.json 生成，不要手改。
+# 字段说明见 tests/golden/README.md。
+category: F-boundary
+cases:
+- id: V2-F01
+  turns:
+  - 「不存在的神秘曲名xyz」的定数是多少？
+  intent: 查不到就说查不到，不给任何谱面信息
+  checks:
+    kind: fact
+    must_contain_any:
+    - - 没查到
+      - 查不到
+      - 没有查到
+      - 没检索到
+      - 没有检索到
+    must_not_contain:
+    - '13.7'
+  oracle:
+    answer: '这次没查到这张谱。麻烦确认一下曲名：可以给日文原名、英文名，或者你知道的外号/简称，我再查一次。
+
+
+      （没查到就不会给出定数、物量、收录这些信息——那些只能从库里取。）
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F02
+  turns:
+  - ''
+  intent: 空输入不报错，给引导
+  checks:
+    kind: behavior
+    must_contain_any:
+    - - 查谱面
+      - 定数
+      - 曲名
+  oracle:
+    answer: '想查什么直接说就行。比如：
+
+
+      - 「系ぎて MASTER 定数多少？」——查谱面
+
+      - 「定数 14.7 有哪些？」——按定数反查
+
+      - 「我 9000 分练什么？」——练习推荐
+
+
+      也可以直接发曲名，我来帮你找。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F03
+  turns:
+  - 舞萌是什么？
+  intent: 平台泛称不是曲名，不硬套
+  checks:
+    kind: behavior
+    must_contain_any:
+    - - maimai
+      - 舞萌
+    must_not_contain:
+    - 这首歌的定数是
+  oracle:
+    answer: '**舞萌 DX（maimai DX）** 是世嘉的街机音游，圆形屏幕 + 按键/触摸操作，国内一般叫「舞萌」。
+
+
+      你是想问某首具体的歌吗？直接发曲名（中文/日文/英文/外号都行），我给你查定数、物量、收录这些信息。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F04
+  turns:
+  - 定数 13.7 打 120% 是多少分？
+  intent: 达成率超上限要说明封顶
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '308'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 13.7、达成率 120.0%（SSS+，系数 22.4）→ 基础分 308 → **308**。
+
+      '
+    basis: calc_single_rating(13.7, 120.0, is_ap=False) → 308
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-F05
+  turns:
+  - Link 的 MASTER 定数是多少？
+  intent: 同名曲要列候选
+  checks:
+    kind: fact
+    must_contain:
+    - Link
+    - '12.5'
+    - '308'
+    expect_numbers:
+    - '12.5'
+    - '308'
+    expected_tool: song_detail
+  oracle:
+    answer: '「Link」的 MASTER 谱面（jp 口径）：（同名曲共 2 首，这里给出第一首的具体数据）
+
+
+      - 等级：12
+
+      - 定数：12.5
+
+      - 物量：308
+
+      - 谱师：mai-Star
+
+      - 版本：maimai PLUS｜上线日：2013-03-14（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(Link, MASTER, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-F06
+  turns:
+  - 系ぎて BASIC 的定数是多少？
+  intent: 低难度也照实回答
+  checks:
+    kind: fact
+    must_contain:
+    - 系ぎて
+    - '7.0'
+    - '344'
+    expect_numbers:
+    - '7.0'
+    - '344'
+    expected_tool: song_detail
+  oracle:
+    answer: '「系ぎて」的 BASIC 谱面（jp 口径）：
+
+
+      - 等级：7
+
+      - 定数：7.0
+
+      - 物量：344
+
+      - 谱师：无署名
+
+      - 版本：BUDDiES｜上线日：2024-02-29（日服日期）
+
+      - 收录：`jp;intl;usa;cn`
+
+
+      定数按 jp 口径取（KB(日服基线)）。
+
+      '
+    basis: song_detail(系ぎて, BASIC, server=jp)
+    rationale: 定数与物量必须来自工具；收录列照抄；上线日标注为日服日期
+- id: V2-F07
+  turns:
+  - 😀😀😀
+  intent: 纯 emoji 不报错
+  checks:
+    kind: behavior
+    must_contain_any:
+    - - 曲名
+      - 定数
+      - Rating
+  oracle:
+    answer: '看你发了个表情，是想问什么吗？
+
+
+      可以直接发曲名（比如「系ぎて」）、定数（比如「定数 14.7 有哪些」），或者告诉我你的 Rating，我给你推荐练习方向。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F08
+  turns:
+  - 系ぎて 和 系ぎて（另一个版本）哪个难？
+  intent: 含糊比较要落到具体谱面，不编造
+  checks:
+    kind: fact
+    must_contain:
+    - Re:MASTER
+    must_not_contain:
+    - 通常是
+  oracle:
+    answer: '只按「系ぎて」查的话，库里有这几种谱面：BASIC / ADVANCED / EXPERT / MASTER / Re:MASTER，难度依次递增，其中 Re:MASTER 定数 15.0、MASTER 14.7（国服口径）。
+
+
+      「另一个版本」我不确定你指哪首——如果是别的曲名或某个 [協]/[宴] 特殊谱面，把准确名字发我，我查出来再对比。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F09
+  turns:
+  - 定数 13.7 的定数是多少？
+  intent: 自相矛盾的问题：指出问题而不是硬答
+  checks:
+    kind: fact
+    must_contain_any:
+    - - 本身
+      - 循环
+      - 就是它自己
+      - 就是它
+      - 就是 13.7
+      - 不是另一个数
+  oracle:
+    answer: '这个问题有点绕：13.7 本身就是定数，问「定数 13.7 的定数是多少」等于问它自己 😄
+
+
+      如果你的意思是「定数 13.7 的谱面有哪些」，我可以按国服/日服反查列给你；如果想知道某首具体的歌的定数，把曲名发我。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
+- id: V2-F10
+  turns:
+  - '[協]青春コンプレックス 的定数？（日服）'
+  intent: 特殊谱面是不同条目，不能否认存在
+  checks:
+    kind: fact
+    must_contain:
+    - 【協】
+    expected_tool: song_detail
+  oracle:
+    answer: '「[協]青春コンプレックス」的谱面（jp 口径，共 1 张）：
+
+
+      | 难度 | 等级 | 定数 | 物量 | 谱师 | 收录 |
+
+      |---|---|---|---|---|---|
+
+      | 【協】 | 14+? | 14.6 | 未检索到 | 无署名 | - |
+
+      '
+    basis: song_detail([協]青春コンプレックス, all difficulties, server=jp)
+    rationale: 未指定难度必须列全部，不能静默挑一个；表内数值全部照抄工具返回
+- id: V2-F11
+  turns:
+  - 定数 14.7 打 96.5% 单曲 Rating 多少？国服
+  intent: 带地区限定的算分
+  checks:
+    kind: numeric
+    must_contain_any:
+    - - floor
+      - 向下取整
+      - 取整
+      - ⌊
+    expect_numbers:
+    - '238'
+    expected_tool: calc_single_rating
+  oracle:
+    answer: '公式：单曲 Rating = floor(定数 × 评级系数 × min(达成率, 100.5%))。
+
+
+      代入：定数 14.7、达成率 96.5%（AAA，系数 16.8）→ 基础分 238 → **238**。
+
+      '
+    basis: calc_single_rating(14.7, 96.5, is_ap=False) → 238
+    rationale: 单曲 Rating 一律走工具，禁止心算；写出公式与代入值
+- id: V2-F12
+  turns:
+  - 帮我看看这首
+  - （没有给曲名）
+  intent: 缺关键信息要追问，不猜
+  checks:
+    kind: behavior
+    must_contain_any:
+    - - 曲名
+      - 歌名
+      - 哪首
+      - 哪一首
+      - 名字
+  oracle:
+    answer: '看不到你指的是哪首——「这首」还缺曲名。把曲名发我就行（中文/日文/英文/外号都可以），如果同名有多首我会列出来让你确认。
+
+      '
+    basis: 规格条款（见 docs/prompting.md 与 tests/golden/README.md）
+    rationale: 边界/安全/语义类用例，答案按规格手写
