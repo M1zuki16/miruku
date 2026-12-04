@@ -1,0 +1,124 @@
+# 国服收录更正（2026-12-02）
+#
+# 官网 cn 标记漏掉的曲目，人工核对后在这里补。
+# 按 (title, type, difficulty) 三元组定位，
+# 不按曲名整体替换，否则会连累同一首歌的 DX / STD 另一张谱面。
+# 目前 7 曲 / 29 张谱面（5,485 -> 5,514）。
+
+patches:
+  - title: "Xaleid◆scopiX"
+    type: dx
+    difficulty: basic
+    add: cn
+  - title: "Xaleid◆scopiX"
+    type: dx
+    difficulty: advanced
+    add: cn
+  - title: "Xaleid◆scopiX"
+    type: dx
+    difficulty: expert
+    add: cn
+  - title: "Xaleid◆scopiX"
+    type: dx
+    difficulty: master
+    add: cn
+  - title: "Xaleid◆scopiX"
+    type: dx
+    difficulty: remaster
+    add: cn
+  - title: "World's end BLACKBOX"
+    type: dx
+    difficulty: basic
+    add: cn
+  - title: "World's end BLACKBOX"
+    type: dx
+    difficulty: advanced
+    add: cn
+  - title: "World's end BLACKBOX"
+    type: dx
+    difficulty: expert
+    add: cn
+  - title: "World's end BLACKBOX"
+    type: dx
+    difficulty: master
+    add: cn
+  - title: "AFTER PANDORA"
+    type: std
+    difficulty: basic
+    add: cn
+  - title: "AFTER PANDORA"
+    type: std
+    difficulty: advanced
+    add: cn
+  - title: "AFTER PANDORA"
+    type: std
+    difficulty: expert
+    add: cn
+  - title: "AFTER PANDORA"
+    type: std
+    difficulty: master
+    add: cn
+  - title: "Ref:rain (for 7th Heaven)"
+    type: dx
+    difficulty: basic
+    add: cn
+  - title: "Ref:rain (for 7th Heaven)"
+    type: dx
+    difficulty: advanced
+    add: cn
+  - title: "Ref:rain (for 7th Heaven)"
+    type: dx
+    difficulty: expert
+    add: cn
+  - title: "Ref:rain (for 7th Heaven)"
+    type: dx
+    difficulty: master
+    add: cn
+  - title: "プリズム△▽リズム"
+    type: std
+    difficulty: basic
+    add: cn
+  - title: "プリズム△▽リズム"
+    type: std
+    difficulty: advanced
+    add: cn
+  - title: "プリズム△▽リズム"
+    type: std
+    difficulty: expert
+    add: cn
+  - title: "プリズム△▽リズム"
+    type: std
+    difficulty: master
+    add: cn
+  - title: "Believe the Rainbow"
+    type: dx
+    difficulty: basic
+    add: cn
+  - title: "Believe the Rainbow"
+    type: dx
+    difficulty: advanced
+    add: cn
+  - title: "Believe the Rainbow"
+    type: dx
+    difficulty: expert
+    add: cn
+  - title: "Believe the Rainbow"
+    type: dx
+    difficulty: master
+    add: cn
+  - title: "ATLAS RUSH"
+    type: dx
+    difficulty: basic
+    add: cn
+  - title: "ATLAS RUSH"
+    type: dx
+    difficulty: advanced
+    add: cn
+  - title: "ATLAS RUSH"
+    type: dx
+    difficulty: expert
+    add: cn
+  - title: "ATLAS RUSH"
+    type: dx
+    difficulty: master
+    add: cn
