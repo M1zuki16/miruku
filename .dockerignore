@@ -1,0 +1,27 @@
+# 版本控制
+.git
+
+# Python
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+
+# 镜像固定 3.11，别让容器里的 uv 跟着本地版本建环境
+.python-version
+
+# 密钥与本地状态
+.env
+data/secrets
+data/*.db
+*.db
+
+# 可重建的数据与产物
+data/raw
+data/backups
+data/logs
+data/arcade
+logs
+reports
+dist

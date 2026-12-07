@@ -1,0 +1,33 @@
+# 第一次用先跑 `uv run pre-commit install`（需要联网拉 hook 仓库）。
+# CI 里不跑钩子，只用 validate-config 检查这个文件本身有没有写错。
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+  - repo: local
+    hooks:
+      - id: check-links
+        name: 文档链接
+        entry: uv run python scripts/check_links.py
+        language: system
+        files: \.md$
+        pass_filenames: false
+      - id: check-env-example
+        name: 配置一致性
+        entry: uv run python scripts/check_env_example.py
+        language: system
+        pass_filenames: false
+      - id: check-prompt-contract
+        name: 提示词检查
+        entry: uv run python scripts/check_prompt_contract.py
+        language: system
+        files: ^(prompts/.*\.md|miruku/agent/prompts\.py)$
+        pass_filenames: false
+      - id: build-golden-v2-check
+        name: 评测用例自校验
+        entry: uv run python scripts/build_golden_v2.py --check
+        language: system
+        files: ^(tests/golden/.*|scripts/build_golden_v2\.py)$
+        pass_filenames: false
