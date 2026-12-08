@@ -378,7 +378,10 @@ def ground_tool_path(spec: dict) -> tuple[str, dict, dict]:
     if kind == "video":
         answer = "（视频类用例：只看有没有先调用 video_query 真实搜一次 B 站；回答需给出链接或说明检索不可用。）"
     elif kind == "web":
-        answer = "（联网情报类用例：只看有没有调用 web_search，且只引用两个 B 站官号。）"
+        answer = (
+            "（联网情报类用例：只看有没有调用 web_search；输出要带来源、发布日期与层级——"
+            "官方层可直接引用，第三方层必须标「第三方，未核实」。）"
+        )
     else:
         answer = "（机厅类用例：只看有没有调用 arcade_lookup，并注明数据来源 BEMANICN 街机地图。）"
     return answer, {"expected_tool": spec["tool"]}, {

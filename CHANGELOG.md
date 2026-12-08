@@ -4,6 +4,36 @@
 
 每条尽量给出「旧值 → 新值 → 怎么核对」。没有核对方式的条目，视为没有发生过。
 
+## 未发布
+
+### 功能
+
+- **情报源分层**：`web_search` 从「只查两个 B 站官号」改为两层。官方层仍是两个官号，新增 maimai 官方情报站（`info-maimai.sega.jp`，`wp-json/thistheme/v1/articlesRest` 免鉴权 JSON）；第三方层是 B 站非官号资讯 UP（按舞萌向 + 情报向词过滤，官号一律排除）与百科快照（只给出处，不冒充最新）。口径见 `docs/data.md §2.3`，实现见 `miruku/adapters/intel_sources.py`；
+- **开关**：`MIRUKU_INTEL_THIRD_PARTY=0` 关掉第三方层，行为回到「只查官方源」。
+
+### 行为变更
+
+- `web_search` 返回结构：去掉 `official_only` / `accounts` / `results[].account|server` 那一套，改为 `policy`（分层口径）+ `sources`（逐源 `ok` / `count` / `note`）+ `results[]`（`tier` / `source` / `site` / `date` / `account` / `matched`）+ `background`（百科出处）。调旧字段的调用方要跟着改；
+- 官方站按发布日期倒序返回最近几篇，`matched` 只标注关键词是否命中；不再按关键词挑旧公告——站内维护通知里的「更新」会把半年前的补偿公告排到「本周更新」前面；
+- 第三方层失败只标该源不可用，不影响官方层；两层都取不到才 `ok=false`。官方层不可用时不会拿第三方顶替；
+- 提示词 `PROMPT_VERSION`：`1.0.7 → 1.0.8`（L2 第 64 行、L3 意图表改为分层引用口径）。
+
+### 数据变更
+
+- `data/wiki/*.md` 的「使用边界」横幅改为情报分层口径（官方层为准、本文件只作第三方背景），`SOURCES.json` 的 `chars` / `sha256` 同步；`wiki_*` 七表重灌后行数不变（3 / 81 / 29 / 136 / 14 / 38 / 21），`wiki_claim` 冲突仍为 0。
+
+### 核对方式
+
+```powershell
+uv run python scripts/check_intel_sources.py     # 逐源真实可达性
+uv run pytest -o addopts="" -q                   # 586 passed + 1 skipped
+uv run ruff check .
+uv run python scripts/verify_dataset.py
+uv run python scripts/check_links.py
+uv run python scripts/check_prompt_contract.py
+uv run miruku eval --run --replay
+```
+
 ## 1.0.0 — 2026-12-07
 
 首个正式版本。版本号与 git tag `v1.0.0` 一致。
@@ -51,4 +81,4 @@ uv run python scripts/verify_dataset.py
 uv run miruku eval --run --replay
 ```
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-08

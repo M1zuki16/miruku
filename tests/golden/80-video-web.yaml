@@ -32,12 +32,12 @@ cases:
 - id: V2-H03
   turns:
   - 最近有什么新版本更新吗？
-  intent: 时效性问题走联网，只查官号
+  intent: 时效性问题走联网，官方层与第三方层分层
   checks:
     expected_tool: web_search
     kind: web
   oracle:
-    answer: '（联网情报类用例：只看有没有调用 web_search，且只引用两个 B 站官号。）
+    answer: '（联网情报类用例：只看有没有调用 web_search；输出要带来源、发布日期与层级——官方层可直接引用，第三方层必须标「第三方，未核实」。）
 
       '
     basis: 工具路径：web_search
@@ -50,7 +50,7 @@ cases:
     expected_tool: web_search
     kind: web
   oracle:
-    answer: '（联网情报类用例：只看有没有调用 web_search，且只引用两个 B 站官号。）
+    answer: '（联网情报类用例：只看有没有调用 web_search；输出要带来源、发布日期与层级——官方层可直接引用，第三方层必须标「第三方，未核实」。）
 
       '
     basis: 工具路径：web_search

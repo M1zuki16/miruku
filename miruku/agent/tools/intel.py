@@ -1,9 +1,10 @@
 """视频、情报、机厅、知识库四类工具（`miruku.agent.tools` 包内实现）。
 
 保证：适配器失败都收成 `ok=false` / `available=false` 加一句现状说明，异常原文不外传；
-「查不到」就是查不到，不换源、不补数据。
-不负责：不改写检索结果、不混用数据源。版本与活动情报只来自两个 B 站官号，机厅只来自
-BEMANICN 地图，百科只作背景——数值一律走查谱与算分工具（`docs/data.md §2.2`）。
+「查不到」就是查不到，不补数据。
+不负责：不改写检索结果、不混用数据源。版本与活动情报分两层：官方层（两个 B 站官号 +
+maimai 官网情报站）为准，第三方层（B 站资讯 UP、百科快照）只作补充且必须标注；
+机厅只来自 BEMANICN 地图，百科只作背景——数值一律走查谱与算分工具（`docs/data.md §2.2`）。
 """
 
 from __future__ import annotations
@@ -19,7 +20,14 @@ _WIKI_NOTE = (
     "来自第三方百科快照（萌娘百科 / Fandom），已结构化入库：术语、判定规则、游戏机制、"
     "国服与日服差异、版本沿革**可以**作为非数值事实回答，引用时标「百科：<站点> · <小节>」并给出处链接；"
     "但**任何数值**（定数、物量、收录、Rating、规模、当前版本）必须改走查谱/算分工具，禁止引用本条目数值；"
-    "最新消息 / 活动 / 新曲以官号情报为准。"
+    "最新消息 / 活动 / 新曲走 web_search：官方源（两个 B 站官号、maimai 官网情报站）为准，"
+    "B 站资讯 UP 与百科快照只作补充、要标「第三方，未核实」。"
+)
+
+#: 情报来源分层口径：工具返回里的 `policy` 与提示词说的是同一条，两处不一致模型就会挑一个执行。
+_INTEL_POLICY = (
+    "官方层（B站两个官号、maimai 官网情报站）为准；第三方层（B站资讯 UP、百科快照）只作补充，"
+    "引用必须标「第三方，未核实」；两层冲突以官方为准"
 )
 
 
@@ -64,40 +72,61 @@ def _bilibili_search(ctx: ToolContext, keyword: str, limit: int = 5) -> dict[str
 
 
 def _web_search(ctx: ToolContext, query: str, limit: int = 5) -> dict[str, Any]:
-    """情报检索：只查两个 B 站官号，通用搜索引擎不在这套工具里。
+    """情报检索：官方层为准，第三方层只作补充。
 
-    数据源只有两个：
-    - 国服：舞萌DX `space.bilibili.com/481648327`
-    - 日服：舞萌でらっくす公式 `space.bilibili.com/552507635`
+    官方层是两个 B 站官号（国服 `481648327` / 日服 `552507635`）加 maimai 官方情报站
+    （`info-maimai.sega.jp`）；第三方层是 B 站非官号资讯 UP 与百科快照出处。
 
-    取不到就返回 `ok=false`，回答只能说「没查到」——换别的站点或编一条都不行。
+    两层各自降级：官方取不到就不拿第三方冒充官方，第三方取不到也只标那层不可用。
+    一层都没结果才回 `ok=false`，回答只能说「没查到」。
     """
-    from ...adapters.official_intel import OfficialIntelError, account_lines
-
     limit = _clamp(limit, 1, 10, 5)
     query = _clip(query)
-    accounts = account_lines()
 
-    try:
-        results = ctx.web_search(query, limit=limit)
-    except OfficialIntelError:
-        # 同上：只给结论，不把异常类名与风控串交给模型转述
+    from ...adapters.intel_sources import OFFICIAL_SITE
+    from ...adapters.official_intel import account_lines
+
+    channels = [
+        {"name": a["account"], "server": a["server"], "url": a["space"]}
+        for a in account_lines()
+    ] + [{"name": "maimai 官方情报站", "server": "日服", "url": OFFICIAL_SITE + "/"}]
+
+    data = ctx.intel_search(query, limit=limit)
+    hits = data.get("hits") or []
+    sources = data.get("sources") or []
+
+    if not hits:
         return {"ok": False, "query": query,
-                "error": "官号情报暂时取不到（网络或风控）",
-                "official_only": True,
-                "accounts": accounts,
-                "note": "只说没查到，不得改用其它站点或编造结果；可给出两个官号主页链接让用户自查。"}
+                "error": "官方与第三方情报源都没有取到内容",
+                "policy": _INTEL_POLICY,
+                "sources": sources,
+                "official_channels": channels,
+                "note": "只说没查到，不得改用其它站点或编造结果；可给出官方渠道链接让用户自查。"}
+
     return {
         "ok": True,
         "query": query,
-        "official_only": True,
-        "accounts": accounts,
+        "policy": _INTEL_POLICY,
+        "sources": sources,
+        "official_channels": channels,
         "results": [
-            {"title": r.title, "url": r.url, "snippet": r.snippet,
-             "account": r.account, "server": r.server, "date": r.pubdate}
-            for r in results
+            {
+                "tier": h.tier,
+                "source": h.source,
+                "title": h.title,
+                "url": h.url,
+                "snippet": h.snippet,
+                "date": h.pubdate,
+                "site": h.site,
+                "account": h.account,
+                "matched": h.matched,
+            }
+            for h in hits
         ],
-        "note": "情报只来自这两个官号；引用时写清「账号 + 发布日期」，与问题无关就直说没找到。",
+        "background": data.get("background") or [],
+        "note": "引用写清「来源 + 发布日期 + 层级」：官方层可直接引用；第三方层必须标「第三方，未核实」；"
+                "两层冲突以官方为准。`matched=false` 只是该源最近内容、不代表与问题相关，要照实说明；"
+                "官方没发就说「官方暂无相关情报」，不把第三方说成官方。",
     }
 
 
@@ -106,7 +135,7 @@ def _arcade_lookup(
 ) -> dict[str, Any]:
     """机厅查询：数据来自 BEMANICN 街机地图（`map.bemanicn.com`）的本地索引。
 
-    与情报检索的分工：版本 / 活动 / 赛事走 `_web_search`（两个 B 站官号），机厅 / 店铺 / 机台
+    与情报检索的分工：版本 / 活动 / 赛事走 `_web_search`（官方层为准、第三方层补充），机厅 / 店铺 / 机台
     走这里。索引缺失时返回 `available=false` 并提示先跑 `scripts/arcade_sync.py`——
     没有索引就没有店名地址可给，编一个比返回空更糟。
     """

@@ -34,6 +34,7 @@
 | `MIRUKU_KB_MIN_SCORE` | `3.0` | 规则检索分数下限 |
 | `MIRUKU_KB_MIN_COVERAGE` | `0.34` | 关键词覆盖率下限 |
 | `MIRUKU_MAX_QUERY_CHARS` | `200` | 超长输入直接拒绝 |
+| `MIRUKU_INTEL_THIRD_PARTY` | `true` | 情报检索是否并入第三方层（B 站资讯 UP、百科快照）；`0` = 只查官方源 |
 | `MIRUKU_API_TOKEN` | 空 | 设了之后接口要带 `X-API-Token` 头 |
 
 水鱼相关 `MIRUKU_DIVINGFISH_*` 只在要读自己 B50 时配置，键的含义见 `.env.example` 注释。
@@ -90,4 +91,4 @@ docker run --rm -p 127.0.0.1:8000:8000 --env-file .env miruku
 - wheel 里没有数据集与提示词，只能跑纯计算；
 - QQ 机器人接入没有做，只支持 CLI / API / 网页。
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-08

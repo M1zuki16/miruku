@@ -8,7 +8,7 @@ kind: third-party encyclopedia snapshot; background only, never a numeric source
 # maimai 系列（萌娘百科）
 
 > **使用边界（重要）**：本文件是第三方百科页面快照，仅作术语/玩法/版本沿革等**背景**参考。
-> 定数、物量、收录、Rating、规模、当前版本等**数值与时效**一律以本地工具与 `docs/data.md` 为准，不得引用本文件的数值；最新消息/活动/新曲以两个 B 站官号（`web_search`）为准。快照可能过时。
+> 定数、物量、收录、Rating、规模、当前版本等**数值与时效**一律以本地工具与 `docs/data.md` 为准，不得引用本文件的数值；最新消息/活动/新曲走 `web_search`：官方层（两个 B 站官号、maimai 官方情报站）为准，本文件只作第三方背景且须标「第三方，未核实」。快照可能过时。
 
 Maimai系列
 

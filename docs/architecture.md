@@ -18,7 +18,7 @@ domain  ←  store  ←  agent  ←  service  ←  api / cli
 | `miruku/store/` | 建表、装载、查询、水鱼同步 | 任何业务判断（阈值、分档在 domain） |
 | `miruku/kb/`、`miruku/wiki/` | BM25 索引与检索，纯内存 | 持久化、改写语料 |
 | `miruku/agent/` | 工具定义、工具循环（最多 6 步） | 直接拼 SQL、算数字 |
-| `miruku/adapters/` | 外部 IO：B 站、BEMANICN、水鱼 OAuth | 业务规则 |
+| `miruku/adapters/` | 外部 IO：B 站、BEMANICN、官方情报站、水鱼 OAuth | 业务规则 |
 | `miruku/api/` | FastAPI 路由 + 单文件前端 | 计算、会话状态 |
 | `miruku/service.py` | 会话、上下文裁剪、SSE 流式 | 领域计算 |
 | `miruku/cli/` | typer 命令 | 领域计算 |
@@ -62,7 +62,7 @@ miruku/
   kb/           bm25.py（检索）wiki.py（百科索引）
   wiki/         ingest.py（快照结构化）
   agent/        loop.py（工具循环）prompts.py（读四层）tools/（16 个工具）
-  adapters/     bilibili.py bemanicn.py official_intel.py divingfish_oauth/
+  adapters/     bilibili.py bemanicn.py official_intel.py intel_sources.py divingfish_oauth/
   api/          main.py + static/index.html（单文件，无构建）
   cli/          main.py（ask/chat/data/status/bind/unbind/eval）
 prompts/        运行时提示词，程序只读这四个文件
@@ -76,6 +76,7 @@ tests/          unit/（pytest）+ golden/（评测用例）
 | 要改什么 | 改哪里 | 顺带要做的 |
 |---|---|---|
 | 加工具 | `agent/tools/` 新建文件 → `tools/__init__.py` 注册 | 补单测；提示词 `30-tools.md` 加一行 |
+| 加情报源 | `adapters/intel_sources.py` 里加一节 → `collect()` 汇总 | 改 `docs/data.md §2.3`、`prompts/20-tasks.md`、`tests/unit/test_intel_sources.py` |
 | 改公式或系数 | 先 `docs/data.md §4`，再 `domain/rating.py` | 边界格测试必须覆盖 |
 | 改表结构 | `store/schema.py` + 新 `migrations/0xx-*.sql` | 升 `SCHEMA_VERSION`；`tests/unit/test_migrations.py` |
 | 加接口 | `api/main.py` + `static/index.html` | 补 `tests/unit/test_api*.py` |
@@ -90,6 +91,7 @@ tests/          unit/（pytest）+ golden/（评测用例）
 | 工具 schema 与 handler 签名一致 | `tests/unit/regressions/test_level_contract.py` 同族测试 |
 | 只用仓库内文件就能建库 | `tests/unit/test_seed_and_corpus.py` |
 | 规则语料 5 份齐全且可建索引 | `tests/unit/test_kb_and_tools.py` |
+| 情报源分层：官方层不可用时第三方不顶替 | `tests/unit/test_intel_sources.py` |
 | 前端没有外部 JS 依赖 | `tests/unit/test_index_static.py` |
 
 ## §8 取舍
@@ -100,4 +102,4 @@ tests/          unit/（pytest）+ golden/（评测用例）
 
 **§8.3 工具返回值带公式。** `calc_single_rating` 返回里含公式与代入过程，模型照着念就不容易编。比在提示词里反复写「不要心算」有效。
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-08

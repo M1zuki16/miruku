@@ -1,6 +1,7 @@
-"""情报搜索适配器：官号白名单恰好两个 UID，非官号内容一律丢弃。
+"""官号适配器：官方层白名单恰好两个 UID，非官号内容一律不进官方层。
 
-space 接口失败时降级为「搜索 + mid 过滤」，结果仍只出官号。
+第三方层（B 站资讯 UP、百科快照）由 `miruku/adapters/intel_sources.py` 负责，
+它与这里的边界是：官方层只认白名单，第三方层不得出现白名单内的 UID。
 """
 
 from __future__ import annotations
@@ -124,8 +125,8 @@ def test_keyword_prefers_matches_but_falls_back_to_latest(monkeypatch) -> None:
     assert none
 
 
-def test_tool_reports_official_only(ctx=None) -> None:
-    """工具返回带 official_only 标记与官号清单。"""
+def test_tool_reports_tiered_sources(ctx=None) -> None:
+    """工具返回两层：官方源状态齐全，第三方条目必须带 tier 与「未核实」口径。"""
     import sqlite3
 
     from miruku.agent.tools import ToolContext, build_tools
@@ -137,9 +138,11 @@ def test_tool_reports_official_only(ctx=None) -> None:
     tools = build_tools(ToolContext(conn=conn, mock=True))
     out = tools["web_search"].handler(query="舞萌 新曲")
     assert out["ok"] is True
-    assert out["official_only"] is True
-    assert {a["uid"] for a in out["accounts"]} == OFFICIAL
-    assert {r["account"] for r in out["results"]} <= {"舞萌DX", "舞萌でらっくす公式"}
+    assert {s["id"] for s in out["sources"]} >= {"bilibili_official", "official_site"}
+    assert "官方层" in out["policy"] and "第三方层" in out["policy"]
+    assert {r["tier"] for r in out["results"]} == {"official", "third_party"}
+    assert {r["source"] for r in out["results"] if r["tier"] == "third_party"} <= {"B站 UP：示例资讯号"}
+    assert {r["account"] for r in out["results"] if r["tier"] == "official"} <= {"舞萌DX", "舞萌でらっくす公式", ""}
 
 
 def test_tool_failure_does_not_leak_or_fabricate(monkeypatch) -> None:
@@ -149,18 +152,27 @@ def test_tool_failure_does_not_leak_or_fabricate(monkeypatch) -> None:
     from miruku.agent.tools import ToolContext, build_tools
     from miruku.store import db
 
-    def down(*a, **k):
-        raise oi.OfficialIntelError("space: BilibiliError")
+    def down(self, query, limit=5):
+        return {
+            "hits": [],
+            "sources": [
+                {"id": "bilibili_official", "tier": "official", "name": "B站官号（国服/日服）",
+                 "ok": False, "count": 0, "note": "不可用（网络或风控）"},
+            ],
+            "background": [],
+        }
 
     conn = sqlite3.connect(":memory:")
     conn.row_factory = sqlite3.Row
     db.init_schema(conn)
     ctx = ToolContext(conn=conn)
-    monkeypatch.setattr(ctx, "web_search", down)
+    monkeypatch.setattr(ToolContext, "intel_search", down)
     out = build_tools(ctx)["web_search"].handler(query="本周更新")
     assert out["ok"] is False
-    assert out["official_only"] is True
     assert "results" not in out
     # 错误串只给用户可读的一句，不泄漏异常类名/内部接口名（官号主页 URL 里的 space.bilibili.com 属正常内容）
     err = out["error"]
-    assert "BilibiliError" not in err and "space:" not in err and "412" not in err
+    assert "OfficialIntelError" not in err and "BilibiliError" not in err and "412" not in err
+    assert "没查到" in out["note"]
+    # 逐源状态同样不能把异常类名带出去（模型会原样转述）
+    assert all("Error" not in (s.get("note") or "") for s in out["sources"])

@@ -65,11 +65,24 @@ class ToolContext:
 
         return bilibili.search_videos(keyword, limit=limit, mock=self.mock)
 
-    def web_search(self, query: str, limit: int = 5):
-        """情报检索：只查两个 B 站官号；通用搜索引擎不在本项目的工具集里。"""
-        from ...adapters import official_intel
+    def intel_search(self, query: str, limit: int = 5) -> dict[str, Any]:
+        """情报检索：官方层（B 站官号 + 官方情报站）与第三方层（B 站资讯 UP + 百科快照）。
 
-        return official_intel.search_official(query, limit=limit, mock=self.mock)
+        两层各自降级、互不兜底；第三方层可用 `MIRUKU_INTEL_THIRD_PARTY=0` 关掉，
+        关掉时返回里连第三方源状态都不出现（与「第三方全挂了」区分开）。
+        """
+        from ...adapters import intel_sources
+
+        third_party = True
+        if self.settings is not None:
+            third_party = bool(getattr(self.settings, "intel_third_party", True))
+        return intel_sources.collect(
+            query,
+            limit=limit,
+            mock=self.mock,
+            third_party=third_party,
+            wiki_sources=self.wiki_sources,
+        )
 
 
 @dataclass(frozen=True)
@@ -253,7 +266,7 @@ def build_tools(ctx: ToolContext) -> dict[str, Tool]:
                 "properties": {"keyword": {"type": "string"}, "limit": {"type": "integer", "default": 5}},
                 "required": ["keyword"],
             }, partial(_bilibili_search, ctx)),
-            Tool("web_search", "情报搜索：版本/活动/赛事（只查两个 B 站官号，不查机厅）", {
+            Tool("web_search", "情报搜索：版本/活动/赛事/新曲（官方官号与官网为准，第三方只作补充，不查机厅）", {
                 "type": "object",
                 "properties": {"query": {"type": "string"}, "limit": {"type": "integer", "default": 5}},
                 "required": ["query"],

@@ -13,8 +13,8 @@
                         "license_url":  "https://zh.moegirl.org.cn/%E8%90%8C%E5%A8%98%E7%99%BE%E7%A7%91:%E8%91%97%E4%BD%9C%E6%9D%83%E4%BF%A1%E6%81%AF",
                         "note":  "mobile 域名有 Cloudflare 人机验证，改从官方 zh 域名抓同一页面。",
                         "fetched_at":  "2026-12-07",
-                        "chars":  42501,
-                        "sha256":  "84681ac066f1d18497e874e17c2e93841784c71b4e383209b82eb0115463ad12"
+                        "chars":  42542,
+                        "sha256":  "8ecb82687656ff0fb525a6ce51ee45a108cbd99750c9a257ad724d50d00cb8b0"
                     },
                     {
                         "file":  "moegirl-maimai-series.md",
@@ -26,8 +26,8 @@
                         "license_url":  "https://zh.moegirl.org.cn/%E8%90%8C%E5%A8%98%E7%99%BE%E7%A7%91:%E8%91%97%E4%BD%9C%E6%9D%83%E4%BF%A1%E6%81%AF",
                         "note":  "moegirl.uk 是镜像且内容偏旧（还写 PRiSM PLUS），改用官方站的当前版本（MAGiCAL）。",
                         "fetched_at":  "2026-12-07",
-                        "chars":  77143,
-                        "sha256":  "b3f4c3e5583e23d3ba8e247bd1853ac40809af96990eb4ddb10b6287226ad9e0"
+                        "chars":  77184,
+                        "sha256":  "c1ae7920e62a30c304f3522f9a329c185c51fd55f7aafce6ce40d52a0bda83c7"
                     },
                     {
                         "file":  "maimai-fandom-zh.md",
@@ -39,8 +39,8 @@
                         "license_url":  "https://www.fandom.com/licensing",
                         "note":  "该 URL 实际重定向到 wiki 首页；含追加曲列表与期间限定活动，时效性强，只作资料索引。",
                         "fetched_at":  "2026-12-07",
-                        "chars":  11389,
-                        "sha256":  "0d5cf617aae517f990b494c41c8bc44ce8ce4ff4b75b1bdba3acccc8cf3dee46"
+                        "chars":  11430,
+                        "sha256":  "1e9600f6b2a852b3d2b65930040c3a07725158a7eb354b35a45d66971afbbc7a"
                     }
                 ]
 }

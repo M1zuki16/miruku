@@ -24,7 +24,7 @@ switch ($Task) {
         Write-Host '  install      uv sync'
         Write-Host '  data         从自有种子恢复数据集（bootstrap_data --verify）'
         Write-Host '  data-online  在线抓 dxdata'
-        Write-Host '  test         pytest（期望 593 passed + 1 skipped）'
+        Write-Host '  test         pytest（期望 586 passed + 1 skipped）'
         Write-Host '  cov          pytest + 覆盖率（--cov=miruku）'
         Write-Host '  run          CLI 交互'
         Write-Host '  api          uvicorn 127.0.0.1:8000'

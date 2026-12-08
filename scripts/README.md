@@ -41,6 +41,7 @@
 - `check_env_example.py` — 前置：无；产物：无写盘，核对 `.env.example` 与 `Settings`
 - `check_links.py` — 前置：无；产物：无写盘，Markdown 相对链接检查
 - `check_prompt_contract.py` — 前置：无；产物：无写盘，提示词契约检查
+- `check_intel_sources.py` — 前置：能访问 B 站与 info-maimai.sega.jp（`--offline` 用夹具）；产物：无写盘，逐源可达性与字段形状检查，末行 `PASS` / `FAIL`
 - `clean.py` — 前置：无；产物：删 `__pycache__` / `.pytest_cache` / 散落 `.pyc`
 
 ## 备份与日常入口
@@ -52,4 +53,4 @@
 两件事分开看：换快照的顺序见 `docs/conventions.md §2.3`（四步，顺序不能换）；
 提交格式见 `docs/conventions.md §3`；数字口径见 `docs/data.md §4`。
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-08

@@ -28,7 +28,7 @@
 | 查谱 | `search_songs`、`song_detail`、`level_lookup`、`sheet_stats`、`resolve_alias` | 任何曲名 / 定数 / 物量 / 收录问题 |
 | 算分 | `calc_single_rating`、`required_achievement`、`theoretical_max_rating`、`b50_summary` | 任何分数问题；禁止心算 |
 | 配练 | `practice_catalog` | 任何「练什么 / 推分」问题 |
-| 情报 | `video_query`、`bilibili_search`、`web_search`、`arcade_lookup` | 时效性问题必须先查 |
+| 情报 | `video_query`、`bilibili_search`、`web_search`（官方层为准，第三方层标注）、`arcade_lookup` | 时效性问题必须先查 |
 | 知识 | `kb_search` | 规则 / 术语问题；数值仍走上面的工具 |
 | 成绩 | `update_score` | 只有用户明确要求写入时才用，默认只预览 |
 
@@ -58,4 +58,4 @@
 
 `PROMPT_VERSION` 与提示词内容一一对应，测试会核对。版本变了但内容没变、或内容变了版本没变，都会被认为不一致。
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-08

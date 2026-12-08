@@ -26,7 +26,7 @@ LAYER_FILES = {
 }
 
 #: 提示词版本：改了四层文本就升。`scripts/check_prompt_contract.py` 校验它是 semver。
-PROMPT_VERSION = "1.0.7"
+PROMPT_VERSION = "1.0.8"
 
 
 @dataclass(frozen=True)

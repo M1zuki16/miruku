@@ -22,7 +22,7 @@
 | 「理论最高 B50」 | `theoretical_max_rating`（必须带 `server`） |
 | 「我 7000 分练什么」 | `practice_catalog` |
 | 找视频 / 手元 / 攻略 | `video_query` → `bilibili_search` |
-| 版本 / 活动 / 赛事 | `web_search`（只查两个官号） |
+| 版本 / 活动 / 赛事 | `web_search`（官方层为准，第三方层补充并标注） |
 | 机厅 / 店铺 / 机台数 / 币价 | `arcade_lookup`（BEMANICN 街机地图） |
 | 收录规则 / B50 修订 / 高频问答 / 别名由来 | `kb_search`（不用于查具体曲目） |
 | 系列背景 / 玩法机制 / 术语 / 版本沿革 / 国服差异 | `kb_search`（`scope="wiki"`，已结构化入库，可作**非数值**事实；数值仍走查谱/算分工具） |

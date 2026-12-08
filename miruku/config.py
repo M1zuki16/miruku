@@ -103,6 +103,9 @@ class Settings(BaseSettings):
     kb_min_score: float = 3.0
     kb_min_coverage: float = 0.34
     max_query_chars: int = 200
+    # 情报检索是否并入第三方层（B 站非官号资讯 UP、百科快照）。默认开：官方层为准，
+    # 第三方只作补充且回答里必须标「第三方，未核实」；关掉即回到「只查官方源」。
+    intel_third_party: bool = True
     # 机厅索引（BEMANICN 街机地图，由 scripts/arcade_sync.py 生成；缺失时工具返回 available=false）
     arcade_index_path: Path = Field(default_factory=lambda: ROOT / "data" / "arcade" / "arcades.json")
 
