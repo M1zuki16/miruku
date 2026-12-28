@@ -54,7 +54,7 @@
    uv run pytest -o addopts="" -q
    ```
 
-   当前基线：**586 passed + 1 skipped**。唯一 skip 是需要水鱼 OAuth 的在线快照用例，理由写在 `tests/README.md §3`。
+   当前基线：**642 passed、0 skipped**（`tests/README.md §3` 记着最后一条 skip 是怎么消掉的）。
 
 Windows 上可以双击 `start.cmd`：它会依次做上面 1–3 步、挑一个空闲端口、打开浏览器。端口被占用时会顺延并提示——因为「服务起来了但页面连的是旧进程」这种问题很难一眼看出来。
 
@@ -89,6 +89,8 @@ Copy-Item .env.example .env
 | 回放评测 | `uv run miruku eval --run --replay` | 不调模型，逐条给通过情况 |
 | 真模型评测 | `uv run miruku eval --run` | 需要 key；报告写进 `reports/`（不入库） |
 | 静态检查 | `uv run ruff check .` | 0 error |
+| 基线与实测比对 | `uv run python scripts/check_test_baseline.py` | 末行 `PASS：基线一致` |
+| 清缓存 | `uv run python scripts/clean.py` | 清 `__pycache__` 等；`reports/` 只留最近 10 组评测（`--keep-evals 0` 关掉） |
 
 没有 make 的环境用 `.\scripts\tasks.ps1 <目标>`，目标与 `Makefile` 一一对应。
 
@@ -111,7 +113,7 @@ Copy-Item .env.example .env
 
 ## §7 质量与已知问题
 
-- 单测基线 586 passed + 1 skipped；`ruff` 0 error；这两个数字写在 `Makefile` 与 CI 里，过时就会有人发现；
+- 单测基线 642 passed、0 skipped；`ruff` 0 error。这两个数字由 `uv run python scripts/check_test_baseline.py` 比对（CI 里也跑这一步）：改了用例却忘改文档、或多出意料之外的 skip，会当场失败，不用等人发现；
 - 已知问题共 6 条，全部在 `docs/known-issues.md`，**修了也不删**，只改状态；
 - 不承诺的事情：数据永远最新（快照有日期）、模型措辞每次一致（数值一致即可）。
 
@@ -147,4 +149,4 @@ uv run python scripts/check_prompt_contract.py
 
 个人非商业项目，按现状提供。数据可能有误，以官方为准。「舞萌 DX」「maimai DX」是 SEGA 的商标，本项目与其无隶属关系。
 
-最后核对：v1.0.0 · 2026-12-08
+最后核对：v1.0.0 · 2026-12-10

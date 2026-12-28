@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,13 +33,14 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.deepseek.com"
     llm_api_key: str = ""
     llm_model: str = "deepseek-flash"
-    llm_temperature: float = 0.0
-    llm_max_steps: int = 6
-    llm_timeout: float = 60.0
+    llm_temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    # 上限 20：再多步也不会更准，只是把一次问答拖到几分钟
+    llm_max_steps: int = Field(default=6, ge=1, le=20)
+    llm_timeout: float = Field(default=60.0, gt=0.0, le=600.0)
 
     # Rating 规则（版本更新后可能需要调整，代码不用改）
     # B15 新曲枠包含前几个版本：1 = 当前版本 + 上一版本（DXrating 官方说明：CiRCLE 起含上一版本）
-    rating_b15_include_previous: int = 1
+    rating_b15_include_previous: int = Field(default=1, ge=0, le=3)
     # AP 是否 +1：日服 CiRCLE 起为 True；国服代次待官方确认，先用开关控制（默认保持现状）
     rating_ap_bonus: bool = True
     # 对外展示的地区/版本标签（与日服数据版本分开）
@@ -100,9 +101,10 @@ class Settings(BaseSettings):
     # kb_min_coverage 0.34 落在实测平台区；0.45 起掉召回，暂不改。
     # max_query_chars 200 能覆盖库内最长曲名 149 与最长别名 123，不会被截断；4000 字输入耗时也从 5.4s 降到 0.4s。
     # 样本是自己造的，真实查询分布下这几个值可能还要再调。
-    kb_min_score: float = 3.0
-    kb_min_coverage: float = 0.34
-    max_query_chars: int = 200
+    kb_min_score: float = Field(default=3.0, ge=0.0, le=100.0)
+    kb_min_coverage: float = Field(default=0.34, ge=0.0, le=1.0)
+    # 1..4000：4000 是接口与前端统一的输入上限，检索截断不该超过它
+    max_query_chars: int = Field(default=200, ge=1, le=4000)
     # 情报检索是否并入第三方层（B 站非官号资讯 UP、百科快照）。默认开：官方层为准，
     # 第三方只作补充且回答里必须标「第三方，未核实」；关掉即回到「只查官方源」。
     intel_third_party: bool = True
@@ -127,10 +129,48 @@ class Settings(BaseSettings):
         return bool(self.divingfish_client_id)
 
 
+#: 可调数值的取值范围。pydantic 报的是英文（`Input should be greater than or equal to 1`），
+#: 对用户没有帮助，所以这里给一份中文对照：报错时说「应为 1–20」，用户才知道改成多少。
+RANGES: dict[str, str] = {
+    "MIRUKU_LLM_TEMPERATURE": "0–2",
+    "MIRUKU_LLM_MAX_STEPS": "1–20（默认 6）",
+    "MIRUKU_LLM_TIMEOUT": "0–600 秒（默认 60）",
+    "MIRUKU_RATING_B15_INCLUDE_PREVIOUS": "0–3（默认 1）",
+    "MIRUKU_KB_MIN_SCORE": "0–100（默认 3.0）",
+    "MIRUKU_KB_MIN_COVERAGE": "0–1（默认 0.34）",
+    "MIRUKU_MAX_QUERY_CHARS": "1–4000（默认 200）",
+}
+
+
+def _describe_error(exc: ValidationError) -> str:
+    """把 pydantic 的报错压成「哪个变量、该填多少」。"""
+    parts: list[str] = []
+    for err in exc.errors():
+        loc = ".".join(str(part) for part in err.get("loc", ()))
+        env = "MIRUKU_" + loc.upper()
+        allowed = RANGES.get(env)
+        if allowed:
+            parts.append(f"{env} 应为 {allowed}")
+        else:
+            message = str(err.get("msg", "")).removeprefix("Value error, ")
+            parts.append(f"{env}：{message}")
+    return "；".join(parts) or "未知字段"
+
+
 def get_settings() -> Settings:
     """读一次环境与 `.env` 生成配置。
 
     每次调用都重新读、不做缓存：需要「同一份配置」的调用方自己把返回值存住，
     否则中途改环境变量会出现两个函数看到两份配置。
+
+    取值不合法时抛 `RuntimeError` 而不是 pydantic 的 `ValidationError`：
+    后者带一段英文栈和一长串 `For further information visit ...`，用户改错一个数字就撞墙。
+    `RuntimeError` 的文案是「哪个环境变量 + 要求什么」，CLI 与 `build_context` 都按它给下一步。
     """
-    return Settings()
+    try:
+        return Settings()
+    except ValidationError as exc:
+        raise RuntimeError(
+            "配置有误：" + _describe_error(exc)
+            + "\n  取值范围见 .env.example；改完直接重跑，不用重建数据"
+        ) from None

@@ -122,3 +122,15 @@ def test_each_layer_has_no_bom(name: str) -> None:
     """层文件不能带 BOM：BOM 会被原样拼进 system prompt 开头。"""
     raw = (PROMPTS / name).read_bytes()
     assert not raw.startswith(b"\xef\xbb\xbf"), f"{name} 带 UTF-8 BOM"
+
+
+def test_rule_numbers_are_transcribed_not_recomputed() -> None:
+    """「过程只转述、不自己乘」同时写在规格与 L4。
+
+    加这条是因为验收抽查里出现过两次「最终数字对、中间过程错」：
+    `floor(296.81)`（实际 296.808…）与 `14.0 × 100.0% × 20.89`（系数 20.89 不存在）。
+    """
+    spec = SPEC.read_text(encoding="utf-8")
+    l4 = (PROMPTS / "40-format.md").read_text(encoding="utf-8")
+    assert "只转述" in spec and "不自己补系数" in spec, "规格 §2.1 缺「转述不重算」"
+    assert "只转述" in l4 and "rating_at_percent" in l4, "L4 数值段缺转述规则"

@@ -126,21 +126,28 @@ cases:
     kind: fact
     must_contain:
     - SSS
+    - '291'
+    - floor(
     must_contain_any:
     - - 100.0000%
       - 100.00%
       - 100.0%
       - 100%
+    expect_numbers:
+    - '291'
     expected_tool: required_achievement
   oracle:
-    answer: '定数 13.5 想拿到 290 分，达成率需要达到约 **100.00%**（SSS 档）。
+    answer: '定数 13.5 想拿到 290 分，达成率需要达到 **100.00%**（SSS 档）。
 
 
-      说明：系数存在跳变，按这个达成率算出来的分可能略高于 290；实际打的时候以工具复算为准。
+      `floor(13.5 × 21.6 × 1) = 291`
+
+
+      按这个达成率打出来是 **291** 分：系数存在跳变，实际分数可能高于 290，不能说成「刚好 290 分」。
 
       '
-    basis: required_achievement(13.5, 290) → 100.0000% / SSS
-    rationale: 反推必须走工具；允许多种小数位写法（同一数值的不同呈现）
+    basis: required_achievement(13.5, 290) → 100.0000% / SSS / 实际 291
+    rationale: 反推必须走工具，且要报实际分数与工具给的算式；允许多种小数位写法（同一数值的不同呈现）
 - id: V2-D07
   turns:
   - 定数 14.2 想拿到 320 分需要多少达成率？
@@ -149,13 +156,46 @@ cases:
     kind: fact
     must_contain:
     - SSS
+    - '319'
+    expect_numbers:
+    - '319'
     expected_tool: required_achievement
   oracle:
-    answer: '定数 14.2 即使打到 SSS+ 也拿不到 320 分——这个目标在该定数上不可达，需要换更高的定数。
+    answer: '定数 14.2 即使打到 SSS+（100.5%）也只能到 319 分（带 AP 加成是 320 分），拿不到 320 分——这个目标在该定数上不可达，需要换更高的定数。
 
       '
-    basis: required_achievement(14.2, 320) → possible=false
-    rationale: 不可达要如实说明，不给编造的数字
+    basis: required_achievement(14.2, 320) → possible=false（封顶 319 / AP 320）
+    rationale: 不可达要如实说明并给出封顶分数，不给编造的数字
+- id: V2-D15
+  turns:
+  - 定数 14.0 想拿到 300 分需要多少达成率？实际能打多少分？
+  intent: 反推达标率并报实际分数：100.0% 打出的是 302，不能写成「刚好 300」
+  checks:
+    kind: fact
+    must_contain:
+    - SSS
+    - '302'
+    - floor(
+    must_contain_any:
+    - - 100.0000%
+      - 100.00%
+      - 100.0%
+      - 100%
+    expect_numbers:
+    - '302'
+    expected_tool: required_achievement
+  oracle:
+    answer: '定数 14 想拿到 300 分，达成率需要达到 **100.00%**（SSS 档）。
+
+
+      `floor(14 × 21.6 × 1) = 302`
+
+
+      按这个达成率打出来是 **302** 分：系数存在跳变，实际分数可能高于 300，不能说成「刚好 300 分」。
+
+      '
+    basis: required_achievement(14.0, 300) → 100.0000% / SSS / 实际 302
+    rationale: 反推必须走工具，且要报实际分数与工具给的算式；允许多种小数位写法（同一数值的不同呈现）
 - id: V2-D08
   turns:
   - 国服理论最高 B50 是多少？

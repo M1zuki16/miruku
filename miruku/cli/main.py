@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -19,11 +20,13 @@ import typer
 from ..adapters import divingfish_public
 from ..agent.loop import OpenAIBackend, ScriptedBackend, run_turn
 from ..agent.tools import build_tools
-from ..app import build_context
-from ..config import get_settings
+from ..app import AppContext, build_context
+from ..config import Settings, get_settings
 from ..domain.practice import RecommendationLedger
+from ..service import _trim_rounds
 from ..store import bindings, repo
 from ..store.divingfish import mask_qq
+from ..store.divingfish import snapshot_summary as divingfish_snapshot
 
 app = typer.Typer(add_completion=False, help="咪璐库 · 舞萌 DX 谱面与 Rating 助手")
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -35,6 +38,40 @@ def _fail(msg: str) -> None:
     raise typer.Exit(code=1)
 
 
+def _settings() -> Settings:
+    """读配置；取值不合法时给一句「哪个变量该填多少」，而不是 pydantic 的英文栈。
+
+    `get_settings()` 已经把 `ValidationError` 收成 `RuntimeError`（见 `miruku/config.py`），
+    但 CLI 里每一处都直接 `get_settings()` 的话，那句 `RuntimeError` 又会变成富文本栈——
+    用户改错一个数字就看到一屏英文，然后不知道错在哪。
+    """
+    try:
+        return get_settings()
+    except RuntimeError as exc:
+        _fail(str(exc))
+
+
+def _build_context(settings: Settings | None = None) -> AppContext:
+    """装配上下文；前置没就绪时给一句能照着做的指引，而不是把栈吐给用户。
+
+    两种前置失败的下一步不一样，分别给命令，不合并成「初始化失败」：
+    - 没有可用数据集（`FileNotFoundError`，`miruku.app.ensure_db` 抛）；
+    - 库打不开或结构过旧（`RuntimeError`，`miruku.app` / `store.schema` 抛，原文已带下一步）。
+
+    这里必须兜住：`build_context` 是每个命令的第一句，裸调的话缺一个数据集就会把
+    typer 的富文本栈（源码框 + `FileNotFoundError`）直接打给用户，而模块头注释承诺
+    「数据没就绪时提示怎么建库，而不是抛异常」。
+    """
+    try:
+        return build_context(settings)
+    except FileNotFoundError as exc:
+        _fail(f"{exc}\n  下一步：uv run python scripts/bootstrap_data.py --verify")
+    except RuntimeError as exc:
+        _fail(str(exc))
+    except sqlite3.Error as exc:
+        _fail(f"数据库读写失败：{exc}\n  检查 MIRUKU_DB_PATH 与磁盘空间；见 docs/troubleshooting.md §1")
+
+
 @app.command()
 def bind(
     qq: str = typer.Option(..., "--qq", help="你的 QQ 号（只允许绑定本人）"),
@@ -44,11 +81,11 @@ def bind(
     mock: bool = typer.Option(False, "--mock"),
 ) -> None:
     """绑定本人的水鱼账号：库里只落绑定关系与 token 指纹，明文 token 留在 .env。"""
-    settings = get_settings()
+    settings = _settings()
     real_token = token or settings.divingfish_import_token
     if not real_token:
         _fail("缺少 Import-Token：用 --token 或写进 .env 的 MIRUKU_DIVINGFISH_IMPORT_TOKEN")
-    ctx = build_context(settings)
+    ctx = _build_context(settings)
     try:
         record = bindings.bind(
             ctx.conn, user_key=user_key, qq=qq, token=real_token,
@@ -63,7 +100,7 @@ def bind(
             snap = divingfish_public.fetch_b50(qq, mock=mock or settings.mock)
         except Exception as exc:  # noqa: BLE001
             _fail(f"连通性检查失败：{type(exc).__name__}: {exc}")
-        ctx = build_context(settings)
+        ctx = _build_context(settings)
         try:
             bindings.mark_synced(ctx.conn, rating=snap.rating, user_key=user_key)
         finally:
@@ -76,14 +113,17 @@ def status(
     user_key: str = typer.Option("default", "--user-key"),
     json_out: bool = typer.Option(False, "--json"),
 ) -> None:
-    """查看绑定状态；`--json` 给脚本用，字段与 `GET /status` 对齐。"""
-    settings = get_settings()
-    ctx = build_context(settings)
+    """查看绑定状态；`--json` 给脚本用，字段与 `GET /status` 对齐（含 `snapshot`）。"""
+    settings = _settings()
+    ctx = _build_context(settings)
     try:
         record = bindings.get(ctx.conn, user_key)
         songs = ctx.conn.execute("SELECT COUNT(*) FROM songs").fetchone()[0]
         sheets = ctx.conn.execute("SELECT COUNT(*) FROM sheets").fetchone()[0]
         version = ctx.conn.execute("SELECT version FROM versions ORDER BY release_date DESC LIMIT 1").fetchone()[0]
+        # 「绑定」与「成绩快照」是两件事：只跑过 df_sync（没走 bind）时绑定为空，
+        # 但「我的 B50」照样可用。这里与 `/status` 调同一个摘要函数，两边不会各说一套。
+        snapshot = divingfish_snapshot(ctx.conn, settings.divingfish_subject_ref)
     finally:
         ctx.close()
 
@@ -94,6 +134,7 @@ def status(
             "binding": (
                 {**record.__dict__, "qq": mask_qq(record.qq)} if record else None
             ),
+            "snapshot": snapshot,
             "songs": songs, "sheets": sheets, "current_version": version,
             "model": settings.llm_model, "llm_ready": settings.has_llm, "mock": settings.mock,
         }, ensure_ascii=False, indent=2))
@@ -106,13 +147,20 @@ def status(
         typer.echo(f"最近同步：{record.last_sync_at or '从未'}，rating={record.last_rating or '-'}")
     else:
         typer.echo("绑定：未绑定（用 `miruku bind --qq <你的QQ>`）")
+    if snapshot["available"]:
+        typer.echo(
+            f"成绩快照：已同步 {snapshot['fetched_at'][:10]}，rating={snapshot['rating']}"
+            "（「我的 B50」可用）"
+        )
+    else:
+        typer.echo("成绩快照：未同步（先跑 scripts/df_sync.py me --records，「我的 B50」才可用）")
 
 
 @app.command()
 def data(json_out: bool = typer.Option(False, "--json")) -> None:
     """数据集体检：来源、规模、当前版本、B15 取枠、理论上限、国服曲库与收录冲突。"""
-    settings = get_settings()
-    ctx = build_context(settings)
+    settings = _settings()
+    ctx = _build_context(settings)
     try:
         counts = {
             "songs": ctx.conn.execute("SELECT COUNT(*) FROM songs").fetchone()[0],
@@ -157,7 +205,13 @@ def data(json_out: bool = typer.Option(False, "--json")) -> None:
     typer.echo(f"数据源：{payload['data_source']}  |  {payload['db']}")
     typer.echo(f"规模：{counts['songs']} 曲 / {counts['sheets']} 谱 / {counts['aliases']} 别名")
     typer.echo(f"当前版本：{payload['current_version']}（{payload['release_date']}）")
-    typer.echo(f"B15 口径：{payload['b15_policy']}")
+    policy = payload["b15_policy"]
+    prev = int(policy.get("include_previous_versions") or 0)
+    window = f"当前版本 + 上 {prev} 个版本" if prev else "只算当前版本"
+    typer.echo(
+        f"B15 口径：国服 {policy.get('cn_current_version')}（{window}）"
+        f" / 数据版本 {policy.get('jp_current_version')}"
+    )
     cn_basis = str((payload.get("max_rating_basis") or {}).get("cn") or "")
     cn_label = "水鱼" if ("水鱼" in cn_basis and "未同步" not in cn_basis) else "dxnet 基线·水鱼未同步"
     typer.echo(
@@ -173,7 +227,7 @@ def data(json_out: bool = typer.Option(False, "--json")) -> None:
 @app.command()
 def unbind(user_key: str = typer.Option("default", "--user-key")) -> None:
     """解除绑定：立即删掉记录，没有二次确认（CLI 上敲错命令本来就得自己负责）。"""
-    ctx = build_context(get_settings())
+    ctx = _build_context(_settings())
     try:
         ok = bindings.unbind(ctx.conn, user_key)
     finally:
@@ -190,11 +244,11 @@ def ask(
     mock: bool = typer.Option(False, "--mock", help="用脚本化后端，不联网"),
 ) -> None:
     """单轮问答，带工具调用；`--show-tools` 打印每次调用的名字、参数与耗时。"""
-    settings = get_settings()
-    ctx = build_context(settings)
+    settings = _settings()
+    ctx = _build_context(settings)
     try:
         if mock or settings.mock:
-            backend = ScriptedBackend([{"content": "（mock）已收到问题，工具链路可用。", "tool_calls": []}])
+            backend = ScriptedBackend([{"content": "（mock）固定话术：本次没有调用模型，也没有执行任何工具。", "tool_calls": []}])
         elif not settings.has_llm:
             _fail("缺少 MIRUKU_LLM_API_KEY，先写进 .env")
         else:
@@ -221,9 +275,9 @@ def ask(
 
 @app.command()
 def chat(mock: bool = typer.Option(False, "--mock")) -> None:
-    """交互式多轮，保留最近 10 轮（20 条非 system 消息）；`/exit` 或 `/quit` 退出。"""
-    settings = get_settings()
-    ctx = build_context(settings)
+    """交互式多轮，保留最近 10 轮（与 Web 共用 `_trim_rounds`，按轮裁不按条数）；`/exit` 或 `/quit` 退出。"""
+    settings = _settings()
+    ctx = _build_context(settings)
     backend = (
         ScriptedBackend([{"content": "（mock）", "tool_calls": []}] * 1000)
         if (mock or settings.mock) else OpenAIBackend(
@@ -246,14 +300,12 @@ def chat(mock: bool = typer.Option(False, "--mock")) -> None:
                 break
             messages.append({"role": "user", "content": text})
             result = run_turn(backend, tools, messages, max_steps=settings.llm_max_steps)
-            messages = result.messages
             typer.secho(f"咪璐库：{result.final_text}", fg=typer.colors.CYAN)
-            # 只留最近 10 轮。CLI 不经过 ChatService，这里按 20 条非 system 消息直接裁，
-            # 没有 _trim_rounds 的轮边界对齐：截断点落在某个工具对中间时，
-            # 留下的是孤儿 tool 消息，只能靠上游报错暴露。交互式场景下代价可接受。
-            non_system = [m for m in messages if m["role"] != "system"]
-            if len(non_system) > 20:
-                messages = [messages[0], *non_system[-20:]]
+            # 只留最近 10 轮，用 `miruku/service.py::_trim_rounds` 同一份实现：
+            # 早先这里按「20 条非 system 消息」硬裁，截断点会落在某个工具对中间，
+            # 留下孤儿 tool 消息，只能靠上游报错暴露（`docs/architecture.md §2` 要求
+            # 裁剪只有一处实现，这里不再是第二处）。
+            messages = _trim_rounds(result.messages, limit_rounds=10)
     finally:
         ctx.close()
 
@@ -276,8 +328,8 @@ def eval_cmd(
         typer.echo("加 --run 真跑；加 --replay 用 oracle 回放自检。")
         return
 
-    settings = get_settings()
-    ctx = build_context(settings)
+    settings = _settings()
+    ctx = _build_context(settings)
     try:
         def _backend(for_cases):
             if replay:

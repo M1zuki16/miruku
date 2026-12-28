@@ -27,6 +27,7 @@ import logging
 import os
 import sys
 from collections.abc import Iterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -42,6 +43,7 @@ from ..app import AppContext, build_context
 from ..config import Settings, get_settings
 from ..service import ChatService
 from ..store import bindings, repo
+from ..store import divingfish as df_store
 from ..store.divingfish import mask_qq
 
 logger = logging.getLogger("miruku.api")
@@ -68,7 +70,23 @@ def _setup_file_log() -> None:
 _setup_file_log()
 
 APP_VERSION = __version__
-app = FastAPI(title="咪璐库", version=APP_VERSION)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    """启动即校验配置：坏配置当场失败，而不是「服务起来了、每个请求都 500」。
+
+    以前 `get_ctx()` 是懒加载，`MIRUKU_LLM_TIMEOUT=abc` 这类错误要等到第一次请求才炸，
+    而且回给页面的是光秃秃的 `Internal Server Error`——`start.ps1` 还会照常打开浏览器。
+    """
+    try:
+        get_settings()
+    except RuntimeError as exc:
+        raise RuntimeError(f"{exc}（服务未启动）") from None
+    yield
+
+
+app = FastAPI(title="咪璐库", version=APP_VERSION, lifespan=_lifespan)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -308,6 +326,9 @@ def status(request: Request, user_key: str = "default") -> dict[str, Any]:
     return {
         "bound": bool(rec),
         "binding": binding,
+        # 「绑定」与「成绩快照」是两件事：只跑过 df_sync 的人 bound=false，但「我的 B50」可用。
+        # 两个字段分开给，前端与 CLI 才不用自己猜。
+        "snapshot": df_store.snapshot_summary(ctx.conn, ctx.settings.divingfish_subject_ref),
         "model": ctx.settings.llm_model,
     }
 

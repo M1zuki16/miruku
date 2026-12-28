@@ -1,5 +1,5 @@
 # 常用命令。Windows 上没有 make 就用 .\scripts\tasks.ps1，目标名字一样。
-.PHONY: help install data data-online test cov run api eval eval-replay lint check clean
+.PHONY: help install data data-online test cov baseline run api eval eval-replay lint check clean
 
 help:
 	@echo "make install      # uv sync"
@@ -7,6 +7,7 @@ help:
 	@echo "make data-online  # 在线抓最新 dxdata"
 	@echo "make test         # pytest"
 	@echo "make cov          # pytest + 覆盖率"
+	@echo "make baseline     # 文档基线 vs 实测（passed / skipped）"
 	@echo "make run          # 命令行对话"
 	@echo "make api          # 起 Web 界面 + API"
 	@echo "make eval         # 真模型跑评测"
@@ -29,6 +30,9 @@ test:
 
 cov:
 	uv run pytest --cov=miruku --cov-report=term-missing
+
+baseline:
+	uv run python scripts/check_test_baseline.py --verbose
 
 run:
 	uv run miruku chat

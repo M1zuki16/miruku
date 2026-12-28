@@ -75,3 +75,15 @@ def test_new_chat_resets_server_session() -> None:
     text = html()
     assert "/session/reset" in text
     assert "session_id: previous" in text
+
+
+def test_stream_without_done_is_flagged_incomplete() -> None:
+    """服务端没发 done 就结束流时，半段文本必须标成「可能不完整」，不能当完整回答。
+
+    以前这里直接 finishTerminal()，用户看到的是一句被截断的话，毫无提示。
+    """
+    text = html()
+    assert "没有收到结束标记" in text
+    assert "回答可能不完整" in text
+    # 旧实现在流结束时无条件收尾
+    assert "if (!bot.finished && !bot.done) finishTerminal(bot);" not in text

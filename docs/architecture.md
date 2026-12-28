@@ -16,8 +16,7 @@ domain  ←  store  ←  agent  ←  service  ←  api / cli
 |---|---|---|
 | `miruku/domain/` | 纯计算：Rating、B50 取枠、别名归一化、配练分档 | 读库、联网、读配置 |
 | `miruku/store/` | 建表、装载、查询、水鱼同步 | 任何业务判断（阈值、分档在 domain） |
-| `miruku/kb/`、`miruku/wiki/` | BM25 索引与检索，纯内存 | 持久化、改写语料 |
-| `miruku/agent/` | 工具定义、工具循环（最多 6 步） | 直接拼 SQL、算数字 |
+| `miruku/kb/`、`miruku/wiki/` | BM25 索引与检索，纯内存 | 持久化、改写语料 || `miruku/agent/` | 工具定义、工具循环（最多 6 步） | 直接拼 SQL、算数字 |
 | `miruku/adapters/` | 外部 IO：B 站、BEMANICN、官方情报站、水鱼 OAuth | 业务规则 |
 | `miruku/api/` | FastAPI 路由 + 单文件前端 | 计算、会话状态 |
 | `miruku/service.py` | 会话、上下文裁剪、SSE 流式 | 领域计算 |
@@ -26,6 +25,8 @@ domain  ←  store  ←  agent  ←  service  ←  api / cli
 **§2.1 硬规矩。** `domain/` 不 import 任何上层模块。破了这条，单测会开始发网络请求，而且没人能一眼看出来是哪里引入的。
 
 **§2.2 越界示例。** 容差、偏移、取整这类「小小的调整」只能出现在 domain。以前有一处 `+0.3` 加在工具层，结果两个入口给出两个答案——这就是 `docs/conventions.md §4.1` 存在的原因。
+
+**§2.3 同一件事只有一个实现，CLI 与接口共用。** `cli/` 与 `api/` 是同一层的两个入口，凡是「怎么裁剪会话」「我到底有没有成绩快照」这类判断，都调上层已有的函数（`service._trim_rounds`、`store.divingfish.snapshot_summary`），不许各写一份。这两处都各写过两份：CLI 按 20 条消息硬裁会切出孤儿 tool 消息，`status` 只看 `bindings` 会说「未绑定」而 B50 明明可用。两个入口各说一套，用户就不知道该信哪个。
 
 ## §3 启动链路
 
@@ -88,7 +89,7 @@ tests/          unit/（pytest）+ golden/（评测用例）
 | 不变量 | 检查方式 |
 |---|---|
 | domain 不依赖上层 | `grep -R "miruku\.\(store\|agent\|api\|cli\)" miruku/domain` 必须无输出 |
-| 工具 schema 与 handler 签名一致 | `tests/unit/regressions/test_level_contract.py` 同族测试 |
+| 工具 schema 与 handler 签名一致 | `tests/unit/test_tool_contract.py`（参数必须真在签名上、`required` 不许指向不存在的键、`ctx` 不许漏进 schema、提示词必须点名 16 个工具） |
 | 只用仓库内文件就能建库 | `tests/unit/test_seed_and_corpus.py` |
 | 规则语料 5 份齐全且可建索引 | `tests/unit/test_kb_and_tools.py` |
 | 情报源分层：官方层不可用时第三方不顶替 | `tests/unit/test_intel_sources.py` |
@@ -100,6 +101,6 @@ tests/          unit/（pytest）+ golden/（评测用例）
 
 **§8.2 BM25 而不是向量检索。** 语料几十 KB，BM25 加阈值够用，还能解释命中原因；向量库多一份索引文件与一层依赖。
 
-**§8.3 工具返回值带公式。** `calc_single_rating` 返回里含公式与代入过程，模型照着念就不容易编。比在提示词里反复写「不要心算」有效。
+**§8.3 工具返回值带公式。** `calc_single_rating` 与 `required_achievement` 的返回里都含公式与代入过程，模型照着念就不容易编（2026-12-10 补上 `required_achievement.formula`：不返回算式时模型会自己造一条「定数 × 达成率系数 × 100」）。比在提示词里反复写「不要心算」有效。
 
-最后核对：v1.0.0 · 2026-12-08
+最后核对：v1.0.0 · 2026-12-10

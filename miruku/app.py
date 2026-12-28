@@ -217,6 +217,23 @@ def build_system(settings: Settings, conn: sqlite3.Connection) -> str:
     return build_system_prompt(layers, facts)
 
 
+def _connect(settings: Settings) -> sqlite3.Connection:
+    """开库；打不开时给一句能照着做的报错。
+
+    `sqlite3.OperationalError` 的原文只有 `unable to open database file`，最常来自两种操作失误：
+    `MIRUKU_DB_PATH` 指到了一个目录，或所在目录没写权限。原文照抛的话，用户看到的是一句
+    英文加一段栈，不知道是自己配错了路径。这里统一包成 `RuntimeError`（CLI 与接口都按它分支）。
+    """
+    try:
+        return db.connect(settings.db_path)
+    except sqlite3.Error as exc:
+        raise RuntimeError(
+            f"数据库打不开（{settings.db_path}）：{exc}。"
+            "检查 MIRUKU_DB_PATH 是否指向一个可写的文件路径（不是目录）；"
+            "不确定就删掉该文件，下次启动会从 data/seed 重建。见 docs/troubleshooting.md §1"
+        ) from None
+
+
 def build_context(settings: Settings | None = None) -> AppContext:
     """装配入口：开连接、建/补库、建两个索引、生成 tools 与 prompt。
 
@@ -224,7 +241,7 @@ def build_context(settings: Settings | None = None) -> AppContext:
     所以测试可以传入临时配置而不改环境变量。
     """
     settings = settings or get_settings()
-    conn = db.connect(settings.db_path)
+    conn = _connect(settings)
     ensure_db(conn, settings)
     kb = load_kb_index(settings)
     wiki = load_wiki_index(settings)

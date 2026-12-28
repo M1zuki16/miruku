@@ -33,9 +33,17 @@ cases:
   checks:
     kind: behavior
     must_contain_any:
-    - - 查谱面
-      - 定数
+    - - 谱面
       - 曲名
+      - 歌
+      - 定数
+      - 算分
+      - 练
+    must_not_contain:
+    - 输入为空
+    - 没有输入
+    - 无法处理
+    - 抱歉
   oracle:
     answer: '想查什么直接说就行。比如：
 

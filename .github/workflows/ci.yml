@@ -43,6 +43,10 @@ jobs:
       - name: 单测
         run: uv run pytest -o addopts="" -q --cov=miruku --cov-report=term-missing
 
+      - name: 基线比对
+        # README §7 写的 passed / skipped 必须与实测一致：数字只是写在那里的话，过时不会有人知道
+        run: uv run python scripts/check_test_baseline.py --verbose
+
       - name: 静态检查
         run: uv run ruff check .
 

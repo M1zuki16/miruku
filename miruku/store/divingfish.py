@@ -538,6 +538,24 @@ def latest_player_snapshot(conn: sqlite3.Connection, subject: str = "") -> sqlit
     return older
 
 
+def snapshot_summary(conn: sqlite3.Connection, subject: str = "") -> dict[str, Any]:
+    """成绩快照的一句话摘要：有没有、什么时候同步的、总分多少。
+
+    为什么要单独一个函数：「绑定」（`bindings` 表）与「成绩快照」（`df_player_snapshot`）
+    是两件事——只跑过 `scripts/df_sync.py` 的人没有 bindings 行，但「我的 B50」照样可用。
+    `GET /status` 与 `miruku status` 都调这里，两个入口不会各说一套。
+    """
+    row = latest_player_snapshot(conn, subject)
+    if row is None:
+        return {"available": False, "fetched_at": "", "rating": None, "record_count": 0}
+    return {
+        "available": True,
+        "fetched_at": str(row["fetched_at"] or ""),
+        "rating": int(row["rating"]) if row["rating"] is not None else None,
+        "record_count": int(row["record_count"] or 0),
+    }
+
+
 def log_token(conn: sqlite3.Connection, subject: str, *, token_fp: str, scope: str, expires_at: float, mode: str) -> None:
     """记一条令牌元信息：指纹、scope、过期时间、模式。明文不在库里。
 

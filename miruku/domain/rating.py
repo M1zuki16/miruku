@@ -22,6 +22,11 @@ from decimal import ROUND_FLOOR, Decimal
 #: 达成率封顶 100.5%。超出部分官方不再多算，所以乘法之前先截断。
 RATE_CAP = Decimal("1.005")
 
+#: AP 加成的前提：达成率 ≥ 100%。低于 100% 在游戏里不可能是 AP / AP+。
+#: 这是**官方规则**，不是取整也不是容差；放在 domain 而不是工具层，
+#: 是为了让「这 1 分到底加不加」只有一个判断点（`docs/conventions.md §4.1`）。
+AP_MIN_RATE = Decimal("1.000")
+
 #: (评级名, 达成率下界（含）, 系数)，按达成率从高到低排列。
 #: 顺序本身是有效信息：`grade_for` 取第一个 `rate >= 下界` 的档位，顺序写错会静默错档。
 #: 名字为空串的 4 档在 40% 以下：30–40% → 4.8，20–30% → 3.2，10–20% → 1.6，<10% → 0.0
@@ -75,10 +80,10 @@ def _to_decimal(value: float | int | str | Decimal) -> Decimal:
 
 
 def achievement_from_percent(percent: float) -> float:
-    """100.3 → 1.003。只在这里除以 100。
+    """100.3 → 1.003。只在这里除以 100，不做任何取整。
 
-    先四舍五入到整数百分比，99.49% 会变成 99% 掉进 SS 档（系数 20.8），
-    而它本来就该走 SS+（21.1）。
+    **如果**先把达成率四舍五入到整数百分比，99.49% 会变成 99% 掉进 SS 档（系数 20.8），
+    而它本来就该走 SS+（21.1）——所以这一步只除不取整。
     """
     return float(_to_decimal(percent) / Decimal(100))
 
@@ -162,6 +167,21 @@ def single_rating(internal_level: float, achievement: float, is_ap: bool = False
 def single_rating_percent(internal_level: float, percent: float, is_ap: bool = False) -> RatingResult:
     """达成率用百分数表示的便捷入口（100.3 而非 1.003）。"""
     return single_rating(internal_level, achievement_from_percent(percent), is_ap=is_ap)
+
+
+def ap_applies(achievement: float | Decimal, enabled: bool = True) -> bool:
+    """这 1 分 AP 加成是否生效：达成率 ≥ 100%，且开关打开。
+
+    `single_rating(..., is_ap=True)` 本身不判断达成率（公式只写「AP 时 +1」），
+    判断放在这里，供工具层与回答层问同一句话。开关对应 `MIRUKU_RATING_AP_BONUS`
+    （`docs/data.md §8`：国服 AP 是否 +1 待官方确认，当前默认开）。
+
+    为什么门槛要在 domain：它改的是最终分数的加数，属于算分规则；
+    放在工具层就意味着「换个入口就多 1 分」，这正是 `docs/conventions.md §4.1` 要防的事。
+    """
+    if not enabled:
+        return False
+    return _to_decimal(achievement) >= AP_MIN_RATE
 
 
 @dataclass(frozen=True)

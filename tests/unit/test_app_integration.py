@@ -414,16 +414,51 @@ def test_ap_requires_full_combo(ctx) -> None:
     assert c["ap_bonus"] == 1
 
 def test_b50_summary_uses_snapshot(ctx) -> None:
-    """有快照时 b50_summary 返回两段张数与和；总数必须等于 B15+B35。"""
-    import pytest
+    """有快照时 b50_summary 返回两段张数与和；总数必须等于 B15+B35。
 
-    n = ctx.conn.execute("SELECT COUNT(*) FROM df_player_snapshot").fetchone()[0]
-    if not n:
-        pytest.skip("本机没有水鱼成绩快照")
-    out = ctx.tools["b50_summary"].handler()
+    快照由本用例自己写：`ctx` 是临时库，以前这里按「本机没有水鱼成绩快照」skip，
+    结果这条恒等式在 CI 里从来没被执行过——skip 条件挂在临时库上，和本机有没有同步无关。
+    """
+    from miruku.store import divingfish as df_store
+
+    subject = "ref:qa-b50-test"
+    new_records = [
+        {"song_id": 9100 + i, "type": "DX", "title": f"qa-new-{i}", "level_index": 4,
+         "level": "14", "level_label": "Master", "achievements": 100.5, "ra": 300 - i}
+        for i in range(3)
+    ]
+    old_records = [
+        {"song_id": 9200 + i, "type": "DX", "title": f"qa-old-{i}", "level_index": 3,
+         "level": "13", "level_label": "Master", "achievements": 99.0, "ra": 280 - i}
+        for i in range(3)
+    ]
+    # is_new 由 df_music 提供（水鱼口径），不是 records 里自己带的
+    for i, is_new in [(0, 1), (1, 1), (2, 1)]:
+        ctx.conn.execute(
+            "INSERT OR REPLACE INTO df_music(song_id, type, title, version, is_new) VALUES (?,?,?,?,?)",
+            (9100 + i, "DX", f"qa-new-{i}", "qa-version", is_new),
+        )
+    for i, is_new in [(0, 0), (1, 0), (2, 0)]:
+        ctx.conn.execute(
+            "INSERT OR REPLACE INTO df_music(song_id, type, title, version, is_new) VALUES (?,?,?,?,?)",
+            (9200 + i, "DX", f"qa-old-{i}", "qa-version", is_new),
+        )
+    ctx.conn.commit()
+    df_store.add_player_snapshot(
+        ctx.conn, "qa-player", {"rating": 1737, "records": new_records + old_records}, subject=subject
+    )
+
+    old_subject = ctx.tool_ctx.subject_ref
+    ctx.tool_ctx.subject_ref = subject
+    try:
+        out = ctx.tools["b50_summary"].handler()
+    finally:
+        ctx.tool_ctx.subject_ref = old_subject
+
     assert out["available"] is True
-    assert out["b15_count"] <= 15 and out["b35_count"] <= 35
+    assert out["b15_count"] == 3 and out["b35_count"] == 3
     assert out["rating_total"] == out["b15_sum"] + out["b35_sum"]
+    assert out["rating_total"] == (300 + 299 + 298) + (280 + 279 + 278)
 
 def test_update_score_blocked_by_default(ctx) -> None:
     """写成绩默认关闭：返回 blocked，而不是静默写库。"""
@@ -445,3 +480,27 @@ def test_update_score_preview_requires_confirm(ctx, full_local_dataset, monkeypa
         assert out["preview"]["row"]["achievements"] == 100.5
     finally:
         ctx.tool_ctx.enable_write, ctx.tool_ctx.subject_ref = old_write, old_subject
+
+
+def test_required_achievement_returns_actual_rating(ctx) -> None:
+    """反推的达成率是档位下界，必须同时给出实际分数：14.0 / 目标 300 实际是 302。
+
+    只返回 percent 时模型会自己乘，实测说出「刚好拿到 300」——对不上工具。
+    """
+    out = ctx.tools["required_achievement"].handler(internal_level=14.0, target_rating=300)
+    assert out["possible"] is True
+    assert out["grade"] == "SSS" and out["percent"] == 100.0
+    assert out["rating_at_percent"] == 302
+    assert out["rating_at_percent"] >= 300
+    # 公式由工具给：不给的话模型会自己编一个（实测出现过「定数 × 达成率系数 × 100」）
+    assert out["formula"] == "floor(14 × 21.6 × 1) = 302"
+    assert "rating_at_percent" in out["note"] and "formula" in out["note"]
+
+
+def test_required_achievement_unreachable_returns_cap_scores(ctx) -> None:
+    """够不到目标时把封顶分数直接给出来，别让模型自己乘。"""
+    out = ctx.tools["required_achievement"].handler(internal_level=12.0, target_rating=400)
+    assert out["possible"] is False
+    assert out["max_rating"] == 270  # floor(12.0 × 22.4 × 1.005)
+    assert out["max_rating_with_ap"] == 271
+    assert "max_rating_with_ap" in out["note"]

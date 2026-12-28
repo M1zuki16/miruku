@@ -8,9 +8,13 @@
 |---|---|---|
 | `uv: command not found` | uv 没装或不在 PATH | 装 uv；Windows 上 `start.ps1` 会找三个常见位置，都没有才报错 |
 | `没有可用数据集` | `data/raw/` 为空（干净 clone） | `uv run python scripts/bootstrap_data.py --verify` |
+| `数据库打不开（路径）：unable to open database file` | `MIRUKU_DB_PATH` 指到了目录，或所在目录不可写 | 改成可写的文件路径；不确定就删掉该文件，下次启动从 `data/seed` 重建（CLI 会直接把下一步打出来） |
+| `数据库 schema 版本过旧（user_version=X < 12）` | 老库没跑迁移，结构缺新列/新表 | `uv run python scripts/migrate.py --up`；迁移只加不改，已有数据不丢 |
 | 页面提示「服务没连上」 | 直接双击 `index.html` 打开的（`file://`） | 用 uvicorn 起服务后访问 `http://127.0.0.1:8000/`；文件方式打开时页面显示启动引导是预期行为 |
 | 端口被占用 | 旧进程没关 | `start.ps1` 会自动顺延并在输出里说明；手工启动时换 `--port` |
 | 服务能起，页面数据是旧的 | 页面连的是旧进程 | 看启动日志里的端口，关掉旧进程后重开 |
+| 回答里出现「工具调用轮数已到上限」 | 模型在 `MIRUKU_LLM_MAX_STEPS` 步内没收敛（默认 6） | 把问题拆成两步问；确实需要多步就调大 `MIRUKU_LLM_MAX_STEPS`（更贵更慢） |
+| 回答末尾出现「回答可能不完整」 | 流式回答没收到结束标记（上游断开、代理超时、服务重启） | 点「重试这条」；反复出现看 `data/logs/api.log` |
 
 ## §2 环境变量
 
@@ -41,7 +45,9 @@
 
 ## §3 模型调用
 
-接口与 SSE 返回的 `error.code` 只有五类。按下表处理，不要猜：
+接口与 SSE 返回的 `error.code` 共 **9 类**：五个常见项加四个兜底项（分档见 `docs/architecture.md §4.2`）。按下表处理，不要猜。
+
+「能不能重试」看响应里的 `retryable`：`rate_limit` / `timeout` / `network` / `server` / `unknown` 为 `true`，前端据此给「重试这条」按钮；`no_key` / `auth` / `bad_request` 为 `false`，重试只会再失败一次。**服务端不自动重试**——重试是用户的动作，自动重试会把限流拖成更长的限流。
 
 | code | 含义 | 处理 |
 |---|---|---|
@@ -50,6 +56,10 @@
 | `rate_limit` | 被限流 | 等一会再试；不可连续重试 |
 | `timeout` | 超时 | 可重试一次；仍失败看网络 |
 | `network` | 连不上 | 查代理 / DNS / 防火墙 |
+| `server` | 上游 5xx | 稍后重试；连续出现查上游服务状态 |
+| `bad_request` | 请求被上游拒绝 | 检查 `MIRUKU_LLM_MODEL` 是否该服务支持、参数是否越界 |
+| `http` | 其它非 2xx | 看 `data/logs/api.log` 里的类别与状态码 |
+| `unknown` | 认不出的异常 | 稍后重试；持续出现看日志 |
 
 日志在 `data/logs/api.log`，只记错误类别与状态码，不记 key、不记完整请求 ID。`pytest` 不写这个文件。
 
@@ -91,4 +101,4 @@ docker run --rm -p 127.0.0.1:8000:8000 --env-file .env miruku
 - wheel 里没有数据集与提示词，只能跑纯计算；
 - QQ 机器人接入没有做，只支持 CLI / API / 网页。
 
-最后核对：v1.0.0 · 2026-12-08
+最后核对：v1.0.0 · 2026-12-10

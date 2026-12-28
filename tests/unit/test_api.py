@@ -50,7 +50,9 @@ def test_index_serves_web_ui(client) -> None:
     assert 'id="clearInput"' in r.text
     assert "miruku.draft" in r.text
     assert ".inputWrap textarea:focus-visible{outline:none}" in r.text
-    assert 'html[data-theme="dark"] body{background:#000000}' in r.text
+    # 深色是默认主题：`:root` 即暗色，`html[data-theme="light"]` 覆盖，首屏不闪白
+    assert "color-scheme:dark;" in r.text
+    assert 'html[data-theme="light"]{' in r.text
 
 
 def test_health(client, full_local_dataset) -> None:
@@ -87,6 +89,19 @@ def test_status_unbound(client) -> None:
     """未绑定时 status 回 bound=false，不报错。"""
     body = client.get("/status").json()
     assert body["bound"] is False
+
+
+def test_status_reports_snapshot_even_without_binding(client) -> None:
+    """绑定与成绩快照分开报：没有 bindings 行时也要说明「我的 B50」能不能用。
+
+    只跑过 `scripts/df_sync.py` 的人没有绑定记录，但成绩快照是有的；
+    只回 `bound=false` 会让人以为自己没同步过（`miruku status` 用同一套字段）。
+    """
+    body = client.get("/status").json()
+    snapshot = body["snapshot"]
+    assert set(snapshot) == {"available", "fetched_at", "rating", "record_count"}
+    assert isinstance(snapshot["available"], bool)
+    assert isinstance(snapshot["record_count"], int)
 
 
 def test_bind_and_status(client) -> None:
@@ -286,3 +301,21 @@ def test_version_exposes_cn_versions(client, full_local_dataset) -> None:
     assert body["cn_songs"] > 1200
     versions = {v["version"] for v in body["cn_versions"]}
     assert "舞萌DX" in versions
+
+
+def test_startup_fails_fast_on_bad_config(monkeypatch) -> None:
+    """配置写错时服务必须**起不来**，而不是起来了但每个请求回 500。
+
+    以前 `get_ctx()` 是懒加载：`MIRUKU_LLM_TIMEOUT=abc` 会通过启动，第一次请求才炸，
+    回给页面的是光秃秃的 `Internal Server Error`，`start.ps1` 还照样打开浏览器。
+    """
+    from fastapi.testclient import TestClient
+
+    from miruku.api.main import app
+
+    monkeypatch.setenv("MIRUKU_LLM_TIMEOUT", "abc")
+    with pytest.raises(RuntimeError) as err, TestClient(app):
+        pass
+    message = str(err.value)
+    assert "MIRUKU_LLM_TIMEOUT" in message
+    assert "服务未启动" in message

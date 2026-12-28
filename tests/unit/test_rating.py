@@ -10,6 +10,7 @@ import pytest
 
 from miruku.domain.rating import (
     achievement_from_percent,
+    ap_applies,
     grade_for,
     required_achievement,
     single_rating,
@@ -128,3 +129,17 @@ def test_invalid_inputs() -> None:
         single_rating(0, 1.0)
     with pytest.raises(ValueError):
         single_rating(13.0, -0.1)
+
+
+def test_ap_applies_requires_full_combo() -> None:
+    """AP 那 1 分的门槛在 domain：达成率 >= 100% 才给，99.9999% 不给。"""
+    assert ap_applies(1.005) is True
+    assert ap_applies(1.000) is True
+    assert ap_applies(0.999999) is False
+    assert ap_applies(0.98) is False
+
+
+def test_ap_applies_honours_config_switch() -> None:
+    """`MIRUKU_RATING_AP_BONUS=0` 时即使达成率满也不给这 1 分。"""
+    assert ap_applies(1.005, enabled=False) is False
+    assert ap_applies(1.005, enabled=True) is True

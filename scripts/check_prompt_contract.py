@@ -98,7 +98,11 @@ def check_layer(path: Path) -> list[Violation]:
 
 
 def check_version(verbose: bool = False) -> list[Violation]:
-    """`PROMPT_VERSION` 必须是 semver；README 若列了版本表，两处要一致。"""
+    """`PROMPT_VERSION` 必须是 semver，且 `prompts/README.md` 的版本表首行要一致。
+
+    版本表**必须有**：以前这里是「README 若列了版本表才比对」，等于没比对 ——
+    README 没有表，`docs/prompting.md §6` 承诺的「版本与内容一一对应」就没有执行者。
+    """
     out: list[Violation] = []
     readme = PROMPTS_DIR / "README.md"
     if not readme.is_file():
@@ -122,7 +126,10 @@ def check_version(verbose: bool = False) -> list[Violation]:
         if cells and re.fullmatch(r"\d+\.\d+\.\d+", cells[0]):
             readme_version = cells[0]
             break
-    if readme_version and readme_version != PROMPT_VERSION:
+    if not readme_version:
+        out.append(Violation("README.md", 0, "no-version-table",
+                             "缺少版本表：加一行 | `版本` | 改动 | 日期 | 再改提示词"))
+    elif readme_version != PROMPT_VERSION:
         out.append(Violation("README.md", 0, "version-mismatch",
                              f"README 版本表 `{readme_version}` ≠ PROMPT_VERSION `{PROMPT_VERSION}`"))
     if verbose:

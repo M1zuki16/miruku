@@ -214,8 +214,12 @@ def _calc_single_rating(ctx: ToolContext, internal_level: float, achievement_per
     AP 需要 100% 以上；模型在 98% 场景误传 AP 时按非 AP 计，并把 `ap_requested` 与
     `ap_bonus` 一起回传，回答可以据此说明「这次没算 AP 加成」。
     """
-    # AP 加成只在 100% 以上成立，且受 MIRUKU_RATING_AP_BONUS 开关控制
-    effective_ap = is_ap and ctx.ap_bonus and float(achievement_percent) >= 100.0
+    # AP 加成只在 100% 以上成立，且受 MIRUKU_RATING_AP_BONUS 开关控制。
+    # 判断走 domain 的 `ap_applies`：这 1 分改的是最终分数，门槛不能留在工具层
+    # （`docs/conventions.md §4.1`）。工具只负责把「请求了但没生效」如实回传。
+    effective_ap = bool(is_ap) and rating_domain.ap_applies(
+        rating_domain.achievement_from_percent(float(achievement_percent)), ctx.ap_bonus
+    )
     r = rating_domain.single_rating_percent(float(internal_level), float(achievement_percent), is_ap=effective_ap)
     return {
         "internal_level": r.internal_level,
@@ -237,27 +241,46 @@ def _required_achievement(ctx: ToolContext, internal_level: float, target_rating
 
     系数跳变导致部分目标分拿不到，所以结果可能略高于目标；这是可算出来的结果，
     不是取整误差，回答里也不该用「大约」修饰。
+
+    `percent` 是档位**下界**，按它打到的实际分数可能高于目标——所以这里把实际分数
+    `rating_at_percent` 一起返回：不返回的话模型只能自己乘，实测会说出「刚好 300」
+    （14.0 定数按 100.0% 实际是 302）。同理，达不到目标时把封顶分数直接给出来。
     """
-    req = rating_domain.required_achievement(float(internal_level), int(target_rating), is_ap=is_ap)
+    lv = float(internal_level)
+    req = rating_domain.required_achievement(lv, int(target_rating), is_ap=is_ap)
     if req is None:
+        cap_no_ap = rating_domain.single_rating(lv, float(rating_domain.RATE_CAP))
+        cap_with_ap = rating_domain.single_rating(lv, float(rating_domain.RATE_CAP), is_ap=True)
         return {
             "possible": False,
+            "max_rating": cap_no_ap.total,
+            "max_rating_with_ap": cap_with_ap.total,
+            "formula": cap_no_ap.formula(),
             "note": (
                 "该定数即使 101.0%（AP 加成）也拿不到目标分。"
-                "回答必须给出：封顶分数、达成率 101.0% 对应的**评级档位**（如 SSS），"
-                "以及达成目标分需要 AP 这一条件；"
+                "回答必须给出：封顶分数（`max_rating_with_ap` 带 AP、`max_rating` 不带）、"
+                "达成率 101.0% 对应的**评级档位**（如 SSS），以及达成目标分需要 AP 这一条件；"
+                "`formula` 是可核对的算式，照抄即可，不要自己再写一个；"
                 "不要用「大概 / 大约 / 约」修饰任何数字，直接给工具返回的精确值。"
             ),
         }
+    achieved_res = rating_domain.single_rating(lv, float(req.rate), is_ap=is_ap)
+    # 公式一并给出（与 `calc_single_rating` 同一个 `RatingResult.formula()`）：
+    # 不给的话模型会自己编一个 —— 实测出现过「单曲 Rating = 定数 × 达成率系数 × 100」这种式子。
     return {
         "possible": True,
         "grade": req.grade,
         "rate": float(req.rate),
         "percent": req.percent,
+        "rating_at_percent": achieved_res.total,
+        "formula": achieved_res.formula(),
         "note": (
             "系数跳变可能使结果略高于目标分。"
             "返回里的 grade 就是该达成率对应的**评级档位**（如 SSS / SS+ / S）："
             "回答必须把 grade 和 percent（达成率）一起写出来，不能只报百分比或只报分数；"
+            "`rating_at_percent` 是这个达成率下的实际单曲 Rating，可能高于目标分——"
+            "要报实际分数，不要说「刚好拿到目标分」。"
+            "`formula` 是可核对的算式，照抄即可，不要自己再写一个。"
             "不要用「大概 / 大约 / 约」修饰任何数字，直接给工具返回的精确值。"
         ),
     }

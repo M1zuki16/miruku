@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from miruku.agent.loop import ScriptedBackend, run_turn
+from miruku.agent.loop import ScriptedBackend, run_turn, run_turn_stream
 from miruku.agent.tools import Tool
 
 SCHEMA = {"type": "object", "properties": {"x": {"type": "integer"}}, "required": []}
@@ -89,3 +89,51 @@ def test_multiple_tool_calls_in_one_step() -> None:
     result = run_turn(backend, _tools(calls), [{"role": "user", "content": "hi"}], max_steps=4)
     assert len(result.tool_calls) == 2
     assert calls == [{"x": 1}, {"x": 2}]
+
+
+class _RecordingBackend:
+    """记下每次调用拿到的 tools，并按脚本返回（脚本用尽后返回空文本）。"""
+
+    name = "recording"
+
+    def __init__(self, replies: list[dict]):
+        self._replies = list(replies)
+        self.tools_per_call: list[list[dict]] = []
+
+    def complete(self, messages, tools):
+        self.tools_per_call.append(list(tools))
+        return self._replies.pop(0) if self._replies else {"content": "", "tool_calls": []}
+
+
+def _loop_reply() -> dict:
+    """一个「永远只想调工具、不给文本」的模型回复。"""
+    return {"content": "", "tool_calls": [{"id": "c", "name": "dummy", "arguments": {}}]}
+
+
+def test_max_steps_finalize_call_withholds_tools() -> None:
+    """到上限的收尾那次请求必须不带工具：带着 tools 模型会继续返回 tool_calls，收尾就成了空消息。"""
+    backend = _RecordingBackend([_loop_reply(), _loop_reply(), _loop_reply()])
+    run_turn(backend, _tools([]), [{"role": "user", "content": "hi"}], max_steps=2)
+    # max_steps=2：两次带工具的正式步 + 一次不带工具的收尾
+    assert [bool(t) for t in backend.tools_per_call] == [True, True, False]
+
+
+def test_max_steps_never_leaves_empty_answer() -> None:
+    """模型在收尾那轮仍然一言不发时，也要给一句可读的收尾，不能是空串。"""
+    backend = ScriptedBackend([_loop_reply(), _loop_reply(), {"content": ""}])
+    result = run_turn(backend, _tools([]), [{"role": "user", "content": "hi"}], max_steps=2)
+    assert result.stop_reason == "max_steps"
+    assert result.final_text.strip(), "收尾不能是空串（前端会显示「（空回答）」）"
+    assert "上限" in result.final_text
+    assert result.messages[-1] == {"role": "assistant", "content": result.final_text}
+
+
+def test_max_steps_stream_yields_readable_fallback() -> None:
+    """流式同样：收尾事件的文本非空，前端不会渲染成空白气泡。"""
+    backend = ScriptedBackend([_loop_reply(), _loop_reply(), {"content": ""}])
+    events = list(run_turn_stream(backend, _tools([]), [{"role": "user", "content": "hi"}], max_steps=2))
+    texts = [payload for kind, payload in events if kind == "message"]
+    done = [payload for kind, payload in events if kind == "done"]
+    assert done and done[0].stop_reason == "max_steps"
+    assert texts and all(str(t).strip() for t in texts)
+    assert "上限" in texts[-1]

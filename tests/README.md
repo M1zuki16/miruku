@@ -36,11 +36,9 @@ uv run miruku eval --run --replay         # 评测回放，不调模型
 
 ## skip 的实际情况
 
-当前全量跑只有 1 条 skip：
+当前全量跑 **0 条 skip**（642 passed）。
 
-- `tests/unit/test_app_integration.py::test_b50_summary_uses_snapshot` ——
-  `df_player_snapshot` 为空，本机没有水鱼成绩快照可比对。同步过一次成绩后这条会执行；
-  skip 的原因写在用例里，不是用 `skipif` 猜的。
+最后一条是 `tests/unit/test_app_integration.py::test_b50_summary_uses_snapshot`：它原先按「本机没有水鱼成绩快照」跳过，但那个夹具用的是临时库，`df_player_snapshot` 永远为空——skip 条件和本机有没有同步过无关，`rating_total == b15_sum + b35_sum` 这条恒等式在 CI 里从来没被执行过。现在用例自己写一份最小快照（3 张 `is_new` + 3 张旧曲，外加对应的 `df_music` 行），前置由仓库内代码满足。
 
 其余跳过来自数据相关的 `skipif` 标记，本机数据齐时不触发；干净检出上会多几条：
 
@@ -59,4 +57,4 @@ skip 不是失败，但也不该长期存在：能靠仓库内文件满足的前
 - `# level-contract: fallback` 这类标注由 `tests/unit/regressions/test_level_contract.py` 校验，
   必须紧跟一处裸读；删代码时把标注一起删，否则会被判定为过期标注。
 
-最后核对：v1.0.0 · 2026-12-07
+最后核对：v1.0.0 · 2026-12-10

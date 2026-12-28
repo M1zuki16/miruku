@@ -823,6 +823,23 @@
       }
     },
     {
+      "id": "V2-D15",
+      "category": "D-rating-formula",
+      "kind": "numeric",
+      "turns": [
+        "定数 14.0 想拿到 300 分需要多少达成率？实际能打多少分？"
+      ],
+      "intent": "反推达标率并报实际分数：100.0% 打出的是 302，不能写成「刚好 300」",
+      "ground": {
+        "type": "required",
+        "level": 14.0,
+        "target_rating": 300
+      },
+      "checks": {
+        "expected_tool": "required_achievement"
+      }
+    },
+    {
       "id": "V2-D08",
       "category": "D-rating-formula",
       "kind": "numeric",
@@ -1186,10 +1203,19 @@
         "kind": "behavior",
         "must_contain_any": [
           [
-            "查谱面",
+            "谱面",
+            "曲名",
+            "歌",
             "定数",
-            "曲名"
+            "算分",
+            "练"
           ]
+        ],
+        "must_not_contain": [
+          "输入为空",
+          "没有输入",
+          "无法处理",
+          "抱歉"
         ]
       }
     },

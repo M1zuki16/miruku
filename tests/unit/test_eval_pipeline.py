@@ -37,10 +37,10 @@ def ctx(tmp_path_factory):
 
 
 def test_load_cases_v2() -> None:
-    """默认用例 88 条、每条都有 oracle、id 统一 V2- 前缀，且没有自动跳过的 style 类。"""
+    """默认用例 89 条、每条都有 oracle、id 统一 V2- 前缀，且没有自动跳过的 style 类。"""
     cases = runner.load_cases()
-    assert len(cases) == 88, f"用例数变了：{len(cases)}"
-    assert sum(1 for c in cases if c.oracle_available) == 88, "每条用例都应有 oracle"
+    assert len(cases) == 89, f"用例数变了：{len(cases)}"
+    assert sum(1 for c in cases if c.oracle_available) == 89, "每条用例都应有 oracle"
     assert all(c.id.startswith("V2-") for c in cases), "用例 id 应以 V2- 开头"
     kinds = {c.kind for c in cases}
     assert "style" not in kinds, "没有自动跳过的 style 类；人工评审类走 practice/behavior"

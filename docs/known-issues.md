@@ -39,7 +39,7 @@
 ## KI-05 只测过 Windows 与 Linux
 
 - **状态**：未验证
-- **现象**：macOS 没跑过，`start.ps1` 不适用（用 make 或直接 uvicorn）。
+- **现象**：macOS 没跑过，`start.ps1` 不适用（用 make 或直接 uvicorn）。Windows 侧 2026-12-10 补验过：`scripts/tasks.ps1` 此前在本机的 PowerShell 5.1 上根本解析不了（无 UTF-8 BOM，中文被按 GBK 读），已补 BOM 并复验通过，见 `docs/conventions.md §4.6`。
 - **原因**：手上没有 macOS 机器。
 - **计划**：有人报了再说；代码里没有平台相关的分支，预期能跑。
 
@@ -51,4 +51,4 @@
 - **绕开**：引用时会标「第三方，未核实」并带发布日期；`MIRUKU_INTEL_THIRD_PARTY=0` 只查官方源；确认版本事实以官方层或 `docs/data.md §2` 的数据为准。
 - **计划**：不改成「第三方等于官方」；如果官方站结构变化导致官方层不可用，先修官方层，而不是拿第三方顶替（`tests/unit/test_intel_sources.py` 守着这条）。
 
-最后核对：v1.0.0 · 2026-12-08
+最后核对：v1.0.0 · 2026-12-10

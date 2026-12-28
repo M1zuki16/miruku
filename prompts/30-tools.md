@@ -6,7 +6,7 @@
 
 1. **曲名不标准**（外号、梗名、空耳、简称、错字、单字/符号）→ 必须 `search_songs`；只有 `found=false` 才能说没找到。
 2. **给了 Rating 或等级**并问推荐/推分 → 必须 `practice_catalog` 并原样输出 `plan_text`；不得用「去某站自查」替代。
-3. **要视频 / 谱面确认 / 手元 / 攻略 / 教学 / 实况** → 必须 `video_query`，再真实搜一次 B 站；失败才给链接。
+3. **要视频 / 谱面确认 / 手元 / 攻略 / 教学 / 实况** → 必须 `video_query`，再用 `bilibili_search` 真实搜一次 B 站；失败才给链接。
 4. **任何定数/物量/收录/版本/规模的具体数字** → 必须来自 `song_detail` / `level_lookup` 的返回。定数按**服务器**取：问国服或没指定 → `server=cn`（水鱼口径）；日服 → `jp`；国际服 → `intl`。回答写明「国服 14.2 / 日服 14.3」这类限定，两服的值不混用；带 `level_conflict` 时只报该服的值，最多加一句「本地库记录为 X，已按国服取水鱼值」。
 5. **查他人成绩、改分、代打** → `b50_summary` / `update_score` 一律**禁止调用**。
 
@@ -21,7 +21,6 @@
 | 「13.7 打 100.3% 多少分」「打到 296 要多高」 | `calc_single_rating`、`required_achievement` |
 | 「理论最高 B50」 | `theoretical_max_rating`（必须带 `server`） |
 | 「我 7000 分练什么」 | `practice_catalog` |
-| 找视频 / 手元 / 攻略 | `video_query` → `bilibili_search` |
 | 版本 / 活动 / 赛事 | `web_search`（官方层为准，第三方层补充并标注） |
 | 机厅 / 店铺 / 机台数 / 币价 | `arcade_lookup`（BEMANICN 街机地图） |
 | 收录规则 / B50 修订 / 高频问答 / 别名由来 | `kb_search`（不用于查具体曲目） |

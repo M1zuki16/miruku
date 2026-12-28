@@ -155,6 +155,35 @@ class OpenAIBackend:
         return {"content": choice.content or "", "tool_calls": tool_calls, "usage": usage}
 
 
+#: 收尾请求附带的系统消息：只让模型把已有信息说清楚。
+_MAX_STEPS_INSTRUCTION = "已达到工具调用轮数上限，请用现有信息作答，不要继续调用工具。"
+
+#: 收尾那轮模型仍然什么都没说时的兜底。
+#: 这不是「占位话术」：正常路径里模型空回答仍按空串记（见上一段 docstring），
+#: 这里接管的是**我们自己制造的边界**——轮数上限是我们掐的，空着交给用户等于整轮白跑：
+#: 前端会显示「（空回答）」、CLI 会打印空行，用户看不出发生了什么。
+_MAX_STEPS_FALLBACK = (
+    "（工具调用轮数已到上限，这次没能整理出完整回答。"
+    "可以把问题拆成两步再问，或直接说明要查的曲名 / 定数。）"
+)
+
+
+def _finish_after_max_steps(backend: ChatBackend, messages: list[dict[str, Any]]) -> str:
+    """轮数上限的收尾：不再给工具，只要一段文本；空文本用一句可读的兜底。
+
+    必须在协议层把工具去掉（`complete(..., [])`），而不是只在系统消息里写「请勿调用」：
+    后者挡不住模型继续返回 tool_calls，而那条回复的 `content` 是空串，
+    于是「收尾」变成一条空消息（实测复现：`final_text=''`）。
+    """
+    messages.append({"role": "system", "content": _MAX_STEPS_INSTRUCTION})
+    reply = backend.complete(messages, [])
+    text = reply.get("content") or ""
+    if not text.strip():
+        text = _MAX_STEPS_FALLBACK
+    messages.append({"role": "assistant", "content": text})
+    return text
+
+
 def _summarize(result: dict[str, Any], limit: int = 240) -> str:
     """把工具返回压成一条记录用的摘要；模型拿到的仍是完整 JSON。
 
@@ -240,12 +269,10 @@ def run_turn_stream(
             })
 
         if steps >= max_steps:
-            messages.append({"role": "system", "content": "已达到工具调用轮数上限，请用现有信息作答，不要继续调用工具。"})
-            reply = backend.complete(messages, tool_specs)
-            messages.append({"role": "assistant", "content": reply.get("content", "")})
-            yield ("message", reply.get("content", ""))
+            text = _finish_after_max_steps(backend, messages)
+            yield ("message", text)
             yield ("done", TurnResult(
-                final_text=reply.get("content", ""), messages=messages,
+                final_text=text, messages=messages,
                 tool_calls=records, steps=steps + 1, stop_reason="max_steps",
             ))
             return
@@ -335,11 +362,9 @@ def run_turn(
             )
 
         if steps >= max_steps:
-            messages.append({"role": "system", "content": "已达到工具调用轮数上限，请用现有信息作答，不要继续调用工具。"})
-            reply = backend.complete(messages, tool_specs)
-            messages.append({"role": "assistant", "content": reply.get("content", "")})
+            text = _finish_after_max_steps(backend, messages)
             return TurnResult(
-                final_text=reply.get("content", ""),
+                final_text=text,
                 messages=messages,
                 tool_calls=records,
                 steps=steps + 1,

@@ -292,28 +292,45 @@ def ground_required(ctx, spec: dict) -> tuple[str, dict, dict]:
     lv, target = spec["level"], spec["target_rating"]
     out = ctx.tools["required_achievement"].handler(internal_level=lv, target_rating=target)
     if not out.get("possible"):
-        answer = f"定数 {_fmt_level(lv)} 即使打到 SSS+ 也拿不到 {target} 分——这个目标在该定数上不可达，需要换更高的定数。"
-        checks = {"kind": "fact", "must_contain": ["SSS"], "expected_tool": "required_achievement"}
+        cap_no_ap = int(out.get("max_rating") or 0)
+        cap_ap = int(out.get("max_rating_with_ap") or 0)
+        answer = (
+            f"定数 {_fmt_level(lv)} 即使打到 SSS+（100.5%）也只能到 {cap_no_ap} 分"
+            f"（带 AP 加成是 {cap_ap} 分），拿不到 {target} 分——这个目标在该定数上不可达，需要换更高的定数。"
+        )
+        checks = {
+            "kind": "fact",
+            "must_contain": ["SSS", str(cap_no_ap)],
+            "expect_numbers": [str(cap_no_ap)],
+            "expected_tool": "required_achievement",
+        }
         return answer, checks, {
-            "basis": f"required_achievement({lv}, {target}) → possible=false",
-            "rationale": "不可达要如实说明，不给编造的数字",
+            "basis": f"required_achievement({lv}, {target}) → possible=false（封顶 {cap_no_ap} / AP {cap_ap}）",
+            "rationale": "不可达要如实说明并给出封顶分数，不给编造的数字",
         }
     pct = float(out["percent"])
     grade = out["grade"]
+    # 达成率是档位下界，按它打出的实际分数可能高于目标（系数跳变）。这个数必须由工具给，
+    # 模型自己乘会说成「刚好 N 分」——验收抽查里真实出现过。
+    achieved = int(out.get("rating_at_percent") or 0)
+    formula = str(out.get("formula") or "")
     forms = [f"{pct:.4f}%", f"{pct:.2f}%", f"{pct:.1f}%", f"{pct:.0f}%"]
     answer = (
-        f"定数 {_fmt_level(lv)} 想拿到 {target} 分，达成率需要达到约 **{pct:.2f}%**（{grade} 档）。\n\n"
-        f"说明：系数存在跳变，按这个达成率算出来的分可能略高于 {target}；实际打的时候以工具复算为准。"
+        f"定数 {_fmt_level(lv)} 想拿到 {target} 分，达成率需要达到 **{pct:.2f}%**（{grade} 档）。\n\n"
+        f"`{formula}`\n\n"
+        f"按这个达成率打出来是 **{achieved}** 分：系数存在跳变，实际分数可能高于 {target}，"
+        f"不能说成「刚好 {target} 分」。"
     )
     checks = {
         "kind": "fact",
-        "must_contain": [grade],
+        "must_contain": [grade, str(achieved), "floor("],
         "must_contain_any": [forms],
+        "expect_numbers": [str(achieved)],
         "expected_tool": "required_achievement",
     }
     return answer, checks, {
-        "basis": f"required_achievement({lv}, {target}) → {pct:.4f}% / {grade}",
-        "rationale": "反推必须走工具；允许多种小数位写法（同一数值的不同呈现）",
+        "basis": f"required_achievement({lv}, {target}) → {pct:.4f}% / {grade} / 实际 {achieved}",
+        "rationale": "反推必须走工具，且要报实际分数与工具给的算式；允许多种小数位写法（同一数值的不同呈现）",
     }
 
 

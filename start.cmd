@@ -1,4 +1,8 @@
 @echo off
+rem Switch console to UTF-8 (65001) BEFORE any non-ASCII line is parsed,
+rem otherwise cmd decodes the echo text below with the OEM code page (936) and prints mojibake.
+rem Keep this header ASCII-only: a Chinese byte here can swallow the next line.
+chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
 echo 正在启动咪璐库...
