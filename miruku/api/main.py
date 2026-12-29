@@ -25,6 +25,7 @@ import hmac
 import json
 import logging
 import os
+import re
 import sys
 from collections.abc import Iterator
 from contextlib import asynccontextmanager
@@ -109,6 +110,126 @@ _LLM_HINTS: dict[str, str] = {
     "http": "模型返回了非常规状态码：查看服务日志",
     "unknown": "服务暂时不可用，请稍后重试",
 }
+
+#: 工具失败 → 面向用户的固定文案。`reason` 只从这张表里取，绝不把原始 error 拼回给浏览器：
+#: 原始异常可能带 API key、带查询参数的 URL、内部路径或堆栈。原始原因只留在服务端
+#: `ToolCallRecord.error`（以及调用方自己的日志）里。
+_TOOL_FAILURE_MESSAGES: dict[str, str] = {
+    "confirm_required": "需要你先确认后才会继续这项操作。",
+    "unknown_tool": "当前没有这个工具，请换一种方式查询。",
+    "bilibili_unavailable": "B站检索暂时不可用，可以改用搜索链接，或稍后再试。",
+    "intel_empty": "官方与第三方情报源都没有取到内容，可以查看官方渠道或稍后再试。",
+    "timeout": "工具响应超时，请稍后重试。",
+    "rate_limit": "工具请求被限流，请稍后再试。",
+    "auth": "工具鉴权失败或没有权限，请检查相关凭据和权限设置后再试。",
+    "network": "连接工具服务失败，请检查网络后再试。",
+    "unavailable": "工具服务暂时不可用，请稍后再试。",
+    "config": "工具缺少必要的配置、数据或依赖，请先完成相关设置或同步后再试。",
+    "generic": "工具没有完成这项查询，请稍后再试或换一种方式查询。",
+    "write_uncertain": "这次成绩操作没有确认完成，请先核对成绩记录，不要直接重复提交。",
+}
+
+#: 异常类型（冒号前的类名）优先于正文关键词：例如超时异常里附带 URL 的 `api_key=...`，
+#: 仍应归类为超时，不能误判成鉴权失败。值均为 casefold 后片段。
+_TOOL_FAILURE_EXCEPTION_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("timeout", ("timeout", "timedout", "deadlineexceeded")),
+    ("rate_limit", ("ratelimit", "toomanyrequests", "throttl")),
+    ("auth", (
+        "authentication", "permission", "unauthorized", "forbidden", "authorization",
+        "invalidclient", "invalidtoken", "accessdenied", "credential",
+    )),
+    ("config", ("modulenotfound", "importerror", "filenotfound", "notconfigured", "notinstalled", "configerror")),
+    ("network", ("connect", "network", "proxy", "sslerror", "dns")),
+    ("unavailable", ("serviceunavailable", "internalserver", "badgateway", "servererror", "overloaded")),
+)
+
+#: 正文关键词（已去掉 URL，顺序即优先级）。只用来选固定文案与重试建议，不用于日志。
+_TOOL_FAILURE_TEXT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("confirm_required", ("confirm_required", "等明确确认")),
+    ("unknown_tool", ("未知工具", "unknown tool")),
+    ("bilibili_unavailable", ("b站检索暂时不可用",)),
+    ("intel_empty", ("情报源都没有取到内容",)),
+    ("auth", (
+        "鉴权", "未授权", "没有权限", "无权限", "权限不足", "禁止访问", "认证失败", "授权失败",
+        "unauthorized", "forbidden", "authentication", "permission denied", "access denied",
+        "invalid api key", "incorrect api key", "api key not valid", "api key expired",
+        "missing api key", "no api key", "invalid_api_key", "invalid token", "invalid_token",
+        "token expired", "token invalid", "credential",
+    )),
+    ("config", (
+        "缺少", "未启用", "未配置", "未安装", "未加载", "未设置", "尚未配置", "尚未启用",
+        "尚未同步", "未同步", "还没有", "先运行", "先跑", "暂时没有可用的定数数据",
+        "not configured", "not installed", "not enabled", "disabled", "missing", "miruku_",
+        "no module named", "command not found", "no such file or directory",
+    )),
+    ("timeout", ("超时", "timeout", "timed out", "timedout", "deadline exceeded", "响应时间过长")),
+    ("rate_limit", (
+        "限流", "请求过于频繁", "请求太频繁", "频率限制", "访问频繁",
+        "too many requests", "rate limit", "rate_limit", "ratelimit", "throttl",
+    )),
+    ("network", (
+        "连接失败", "连不上", "无法连接", "网络不可用", "网络错误", "网络异常", "网络连接",
+        "connection refused", "connection reset", "connection aborted", "connection failed",
+        "connection error", "connectionerror", "connecterror", "failed to connect", "could not connect",
+        "name or service not known", "temporary failure in name resolution", "getaddrinfo",
+        "network is unreachable", "nodename nor servname", "econnreset", "econnrefused", "enotfound",
+        "eai_again", "proxyerror", "server disconnected", "disconnected", "certificate verify failed",
+        "ssl handshake", "ssl:",
+    )),
+    ("unavailable", (
+        "暂时不可用", "服务不可用", "temporarily unavailable", "service unavailable", "try again later",
+        "bad gateway", "internal server error", "server error", "upstream error", "overloaded", "维护中",
+    )),
+)
+
+_HTTP_STATUS_IN_ERROR = re.compile(r"(?<!\d)(401|403|408|429|500|502|503|504)(?!\d)")
+_URL_IN_ERROR = re.compile(r"https?://[^\s'\"<>]+", re.IGNORECASE)
+_HTTP_STATUS_CATEGORIES: dict[str, str] = {
+    "401": "auth", "403": "auth", "408": "timeout", "429": "rate_limit",
+    "500": "unavailable", "502": "unavailable", "503": "unavailable", "504": "timeout",
+}
+_RETRYABLE_TOOL_FAILURES = frozenset({
+    "bilibili_unavailable", "intel_empty", "timeout", "rate_limit", "network", "unavailable", "generic",
+})
+#: 成绩写入不幂等：超时/限流/generic 都可能是「已写入但回执丢了」，不能建议直接重试。
+_NON_IDEMPOTENT_TOOLS = frozenset({"update_score"})
+
+
+def _classify_tool_failure(error: str | None, tool_name: str = "") -> tuple[str, bool]:
+    """服务端分类工具失败，返回 `(固定中文 reason, retryable)`；原始 `error` 不离开进程。
+
+    retryable 是「重试可能有帮助」的建议，不是保证：超时/限流/网络/暂时不可用为 True；
+    鉴权、配置、未知工具和需要确认的操作为 False。无类可归的只读查询失败归 generic=True；
+    但 update_score 等非幂等操作遇到不确定失败时保守给 False，并提示先核对再决定。
+    """
+    raw = (error or "").casefold()
+    # URL 查询参数（api_key=...&timeout=10）不能参与分类，否则会把鉴权/网络错误误判成超时。
+    text = _URL_IN_ERROR.sub(" ", raw).strip()
+    category = "generic"
+    if text:
+        head = text.split(":", 1)[0].strip()
+        for name, needles in _TOOL_FAILURE_EXCEPTION_RULES:
+            if any(needle in head for needle in needles):
+                category = name
+                break
+        else:
+            for name, needles in _TOOL_FAILURE_TEXT_RULES:
+                if any(needle in text for needle in needles):
+                    category = name
+                    break
+            else:
+                status = _HTTP_STATUS_IN_ERROR.search(text)
+                if status:
+                    category = _HTTP_STATUS_CATEGORIES[status.group(1)]
+    if tool_name in _NON_IDEMPOTENT_TOOLS and category not in {"confirm_required", "unknown_tool", "config", "auth"}:
+        return _TOOL_FAILURE_MESSAGES["write_uncertain"], False
+    return _TOOL_FAILURE_MESSAGES[category], category in _RETRYABLE_TOOL_FAILURES
+
+
+def _tool_failure_fields(tool_name: str, error: str | None) -> dict[str, Any]:
+    """`tool_end` 失败分支新增给浏览器的字段；只含固定文案与布尔值。"""
+    reason, retryable = _classify_tool_failure(error, tool_name)
+    return {"reason": reason, "retryable": retryable}
 
 
 def _error_payload(exc: BaseException) -> dict[str, Any]:
@@ -257,7 +378,11 @@ class SessionResetRequest(BaseModel):
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
     """内置调试前端（单文件，无构建）。"""
-    return FileResponse(STATIC_DIR / "index.html")
+    # 单文件前端会被直接改写；禁止启发式缓存，刷新即拿到当前磁盘版本。
+    return FileResponse(
+        STATIC_DIR / "index.html",
+        headers={"Cache-Control": "no-store, max-age=0", "Pragma": "no-cache"},
+    )
 
 
 @app.get("/favicon.ico", include_in_schema=False)
@@ -398,6 +523,10 @@ def _sse(event: str, payload: dict[str, Any]) -> str:
 def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
     """SSE 流式问答：逐事件转发，出错时补一条 `error` 事件。
 
+    `tool_end` 契约：始终有 `name` / `ok` / `ms`；`ok=true` 不带失败字段；
+    `ok=false` 追加 `reason`（固定中文原因，问题 + 可做的下一步）与 `retryable`（布尔建议）。
+    原始 `ToolCallRecord.error` 只读不写进 SSE，避免异常/密钥/URL/路径/堆栈泄露。
+
     客户端中途断开（生成器被 close）时不再补事件。mock 路径没有会话可回滚；
     真实路径由 `ChatService.stream` 的 finally 回滚到轮前快照，否则会话里会留下孤立的
     assistant.tool_calls，下一轮必然失败。
@@ -418,7 +547,10 @@ def chat_stream(req: ChatRequest, request: Request) -> StreamingResponse:
                 if kind == "tool_start":
                     yield _sse("tool_start", {"name": payload})
                 elif kind == "tool_end":
-                    yield _sse("tool_end", {"name": payload.name, "ok": payload.ok, "ms": payload.duration_ms})
+                    data: dict[str, Any] = {"name": payload.name, "ok": payload.ok, "ms": payload.duration_ms}
+                    if not payload.ok:
+                        data.update(_tool_failure_fields(payload.name, payload.error))
+                    yield _sse("tool_end", data)
                 elif kind == "message":
                     yield _sse("message", {"text": payload})
                 elif kind == "done":

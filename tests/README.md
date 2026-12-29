@@ -36,7 +36,7 @@ uv run miruku eval --run --replay         # 评测回放，不调模型
 
 ## skip 的实际情况
 
-当前全量跑 **0 条 skip**（642 passed）。
+当前全量跑 **0 条 skip**（698 passed；其中 `tests/unit/test_index_static.py` 23 条，含前端重塑新增的 11 条静态设计契约）。
 
 最后一条是 `tests/unit/test_app_integration.py::test_b50_summary_uses_snapshot`：它原先按「本机没有水鱼成绩快照」跳过，但那个夹具用的是临时库，`df_player_snapshot` 永远为空——skip 条件和本机有没有同步过无关，`rating_total == b15_sum + b35_sum` 这条恒等式在 CI 里从来没被执行过。现在用例自己写一份最小快照（3 张 `is_new` + 3 张旧曲，外加对应的 `df_music` 行），前置由仓库内代码满足。
 

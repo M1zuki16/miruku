@@ -40,9 +40,12 @@ def client(tmp_path_factory):
 
 
 def test_index_serves_web_ui(client) -> None:
-    """首页自带前端约定：4,000 字上限、字数统计、清空按钮、深色主题样式。"""
+    """首页自带前端约定：4,000 字上限、字数统计、清空按钮、纸本默认主题与显式深色覆盖。"""
     r = client.get("/")
     assert r.status_code == 200
+    # 单文件前端会被直接改写；首页禁止缓存，避免浏览器继续展示旧 DOM。
+    assert "no-store" in r.headers.get("cache-control", "")
+    assert r.headers.get("pragma") == "no-cache"
     assert "咪璐库" in r.text and "/chat/stream" in r.text
     # 输入框增强：字数上限/计数、清空、草稿恢复
     assert 'maxlength="4000"' in r.text
@@ -50,9 +53,12 @@ def test_index_serves_web_ui(client) -> None:
     assert 'id="clearInput"' in r.text
     assert "miruku.draft" in r.text
     assert ".inputWrap textarea:focus-visible{outline:none}" in r.text
-    # 深色是默认主题：`:root` 即暗色，`html[data-theme="light"]` 覆盖，首屏不闪白
-    assert "color-scheme:dark;" in r.text
-    assert 'html[data-theme="light"]{' in r.text
+    # 纸本浅色是默认主题；深色只在用户切换后由 `html[data-theme="dark"]` 覆盖。
+    # 主题由首屏内联脚本在样式生效前写入 data-theme，避免先闪一帧默认皮肤。
+    assert "--paper:#f2f1ec;" in r.text
+    assert "color-scheme:light;" in r.text
+    assert 'html[data-theme="dark"]{' in r.text
+    assert '--paper:#071529;' in r.text
 
 
 def test_health(client, full_local_dataset) -> None:

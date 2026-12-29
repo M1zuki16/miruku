@@ -8,7 +8,8 @@
 边界：
 - 单轮最多 `max_steps` 步（默认 6，对应 `MIRUKU_LLM_MAX_STEPS`）。到上限后补一次
   「不要再调工具」的系统消息，只取文本；`stop_reason` 记 `max_steps`。
-- 工具抛异常、工具名不存在都不中断整轮：错误写成一条 tool 消息交回模型，由它解释。
+- 工具抛异常、工具名不存在、工具返回显式失败都不中断整轮：原始结果照常交回模型，
+  `ToolCallRecord.ok/error` 如实记录是否完成，由它解释。
 - 上游回空 `content` 时按空串记入，不补占位话术：补一句「我看看」会掩盖「模型什么都没说」。
 - 401 / 403 归 `auth`，429 归 `rate_limit`，超时归 `timeout`，连不上归 `network`（见 `LLMError`）。
 - `MOCK=1` 时用 `ScriptedBackend`，全程不联网。
@@ -198,6 +199,67 @@ def _summarize(result: dict[str, Any], limit: int = 240) -> str:
     return text[:limit] + ("…" if len(text) > limit else "")
 
 
+def _non_empty_text(value: Any) -> str | None:
+    """把失败字段收成非空文本；空串、None、空集合都不算原因。"""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value.strip() or None
+    if not value:
+        return None
+    return str(value).strip() or None
+
+
+def _tool_result_error(result: Any) -> str | None:
+    """工具返回值是否宣告失败；失败给服务端原始原因，成功给 None。
+
+    失败契约是 dict 里 `ok is False`、`error` 非空，或 `available is False`（如机厅索引
+    尚未同步、B50 还没有快照）。后两者没有 ok/error：原因依次取 error、stage、hint、note。
+    只认这些显式失败位：`warning`、`verify_error`、`snapshot_error`、`found` 等是附注或
+    业务结果，不能把成功误判成失败——例如 update_score 写入已提交但回读失败时是
+    `ok=True + verify_error`，成绩已经写了。
+    """
+    if not isinstance(result, dict):
+        return None
+    raw_error = _non_empty_text(result.get("error"))
+    failed = result.get("ok") is False or raw_error is not None or result.get("available") is False
+    if not failed:
+        return None
+    if raw_error is not None:
+        return raw_error
+    for key in ("stage", "hint", "note"):
+        value = _non_empty_text(result.get(key))
+        if value is not None:
+            return value
+    return "工具返回失败但未提供原因"
+
+
+def _invoke_tool(tool: Tool | None, name: str, args: dict[str, Any], started: float) -> tuple[dict[str, Any], ToolCallRecord]:
+    """执行一次工具调用并记账；结果原样留给模型，不改工具行为。"""
+    if tool is None:
+        result: dict[str, Any] = {"error": f"未知工具: {name}"}
+        error: str | None = str(result["error"])
+    else:
+        try:
+            result = tool.handler(**args)
+        except Exception as exc:  # noqa: BLE001 - 工具失败不应打断整轮
+            # 原始异常只留在服务端记录里（可能是底层抛出的真异常）；API 层负责脱敏映射。
+            result = {"error": f"{type(exc).__name__}: {exc}"}
+            error = str(result["error"])
+        else:
+            error = _tool_result_error(result)
+    duration = int((time.perf_counter() - started) * 1000)
+    record = ToolCallRecord(
+        name=name,
+        arguments=args,
+        ok=error is None,
+        duration_ms=duration,
+        result_summary=_summarize(result),
+        error=error,
+    )
+    return result, record
+
+
 def run_turn_stream(
     backend: ChatBackend,
     tools: dict[str, Tool],
@@ -210,6 +272,10 @@ def run_turn_stream(
     事件是 `("tool_start", name)` / `("tool_end", ToolCallRecord)` / `("message", text)` /
     `("done", TurnResult)`。名称是前端契约（`miruku/api/main.py` 按名分发、`index.html`
     按名渲染），改动要同时改两端。
+
+    `ToolCallRecord.ok` 不仅表示 handler 没抛异常：工具返回 `ok=False` / 非空 `error` /
+    `available=False` 也记失败，`error` 保留服务端原始原因；返回给模型的 tool 消息始终是
+    工具原始结果（包括原始失败详情），轮数与模型可见内容都不变。
     """
     tool_specs = [
         {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}
@@ -246,21 +312,7 @@ def run_turn_stream(
             args = call.get("arguments") or {}
             yield ("tool_start", name)
             started = time.perf_counter()
-            tool = tools.get(name)
-            if tool is None:
-                result: dict[str, Any] = {"error": f"未知工具: {name}"}
-                ok = False
-            else:
-                try:
-                    result = tool.handler(**args)
-                    ok = True
-                except Exception as exc:  # noqa: BLE001
-                    result = {"error": f"{type(exc).__name__}: {exc}"}
-                    ok = False
-            duration = int((time.perf_counter() - started) * 1000)
-            record = ToolCallRecord(name=name, arguments=args, ok=ok, duration_ms=duration,
-                                    result_summary=_summarize(result),
-                                    error=None if ok else str(result.get("error")))
+            result, record = _invoke_tool(tools.get(name), name, args, started)
             records.append(record)
             yield ("tool_end", record)
             messages.append({
@@ -330,28 +382,8 @@ def run_turn(
             name = call.get("name", "")
             args = call.get("arguments") or {}
             started = time.perf_counter()
-            tool = tools.get(name)
-            if tool is None:
-                result: dict[str, Any] = {"error": f"未知工具: {name}"}
-                ok = False
-            else:
-                try:
-                    result = tool.handler(**args)
-                    ok = True
-                except Exception as exc:  # noqa: BLE001 - 工具失败不应打断整轮
-                    result = {"error": f"{type(exc).__name__}: {exc}"}
-                    ok = False
-            duration = int((time.perf_counter() - started) * 1000)
-            records.append(
-                ToolCallRecord(
-                    name=name,
-                    arguments=args,
-                    ok=ok,
-                    duration_ms=duration,
-                    result_summary=_summarize(result),
-                    error=None if ok else str(result.get("error")),
-                )
-            )
+            result, record = _invoke_tool(tools.get(name), name, args, started)
+            records.append(record)
             messages.append(
                 {
                     "role": "tool",
